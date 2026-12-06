@@ -1,10 +1,11 @@
 /**
- * State & Graph Index Module
- * Holds runtime state, adjacency maps, and localStorage completion persistence.
+ * Shared State & Graph Index Module
+ * Holds runtime state, adjacency maps, and per-game localStorage completion persistence.
  */
 (() => {
-  const STORAGE_KEY = "bloodborne_map_completed_v1";
-  const data = BLOODBORNE_MAP_DATA;
+  const data = window.GAME_MAP_DATA;
+  const meta = data.meta || {};
+  const STORAGE_KEY = meta.storageKey || "progression_map_completed_v1";
 
   const nodeById = new Map(data.nodes.map(n => [n.id, n]));
   const outgoingMap = new Map();
@@ -31,9 +32,9 @@
       scale: 0.72
     },
     overlay: {
-      url: data.overlayConfig.imageUrl || "",
-      opacity: data.overlayConfig.opacity || 0.35,
-      scale: data.overlayConfig.scale || 1
+      url: (data.overlayConfig && data.overlayConfig.imageUrl) || "",
+      opacity: (data.overlayConfig && data.overlayConfig.opacity) || 0.35,
+      scale: (data.overlayConfig && data.overlayConfig.scale) || 1
     }
   };
 
@@ -69,9 +70,10 @@
     return state.completed.has(nodeId);
   }
 
-  window.BloodborneMap = window.BloodborneMap || {};
-  window.BloodborneMap.Store = {
+  window.ProgressionMap = window.ProgressionMap || {};
+  window.ProgressionMap.Store = {
     data,
+    meta,
     state,
     nodeById,
     outgoingMap,

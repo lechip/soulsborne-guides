@@ -1,7 +1,7 @@
 /**
- * HUD Controls Module
+ * Shared HUD Controls Module
  * Manages category filters, search dropdown, recommended route order toggle,
- * progress counter, and the map overlay popover.
+ * progress counter, in-header game switcher, and map overlay popover.
  */
 (() => {
   function createHud({
@@ -12,13 +12,16 @@
     onOverlayChange,
     onEscape
   }) {
-    const { data, state } = store;
+    const { data, meta, state } = store;
 
     const progressText = document.getElementById("progress-text");
     const hintToast = document.getElementById("hint-toast");
     const searchInput = document.getElementById("search-input");
     const searchResults = document.getElementById("search-results");
     const orderToggleBtn = document.getElementById("order-toggle-btn");
+
+    const switcherBtn = document.getElementById("switcher-btn");
+    const switcherMenu = document.getElementById("switcher-menu");
 
     const overlayToggleBtn = document.getElementById("overlay-toggle-btn");
     const overlayPopover = document.getElementById("overlay-popover");
@@ -27,14 +30,16 @@
     const overlayScaleInput = document.getElementById("overlay-scale");
     const overlayClearBtn = document.getElementById("overlay-clear");
 
+    const progressLabel = meta.progressLabel || "Cleared";
+
     function updateProgress() {
       const total = data.nodes.length;
       const done = state.completed.size;
-      progressText.innerHTML = `Slain / Cleared: <strong>${done} / ${total}</strong>`;
+      progressText.innerHTML = `${progressLabel}: <strong>${done} / ${total}</strong>`;
     }
 
     function hideHint() {
-      hintToast.classList.add("hidden");
+      if (hintToast) hintToast.classList.add("hidden");
     }
 
     function renderSearchResults(query) {
@@ -55,7 +60,7 @@
       if (matches.length === 0) {
         searchResults.innerHTML = `<div class="search-item"><span class="search-item-title" style="color:var(--text-ash)">No matching locations</span></div>`;
       } else {
-        matches.slice(0, 8).forEach(n => {
+        matches.slice(0, 10).forEach(n => {
           const div = document.createElement("div");
           div.className = "search-item";
           div.innerHTML = `
@@ -71,6 +76,14 @@
         });
       }
       searchResults.classList.add("open");
+    }
+
+    // In-header Game Switcher
+    if (switcherBtn && switcherMenu) {
+      switcherBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        switcherMenu.classList.toggle("open");
+      });
     }
 
     // Category filter buttons
@@ -133,11 +146,15 @@
       if (!e.target.closest("#overlay-popover") && !e.target.closest("#overlay-toggle-btn")) {
         overlayPopover.classList.remove("open");
       }
+      if (switcherMenu && !e.target.closest(".game-switcher")) {
+        switcherMenu.classList.remove("open");
+      }
     });
 
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         overlayPopover.classList.remove("open");
+        if (switcherMenu) switcherMenu.classList.remove("open");
         onEscape();
       }
     });
@@ -145,6 +162,6 @@
     return { updateProgress, hideHint };
   }
 
-  window.BloodborneMap = window.BloodborneMap || {};
-  window.BloodborneMap.createHud = createHud;
+  window.ProgressionMap = window.ProgressionMap || {};
+  window.ProgressionMap.createHud = createHud;
 })();

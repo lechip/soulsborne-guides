@@ -1,6 +1,7 @@
 /**
- * SVG Map Renderer Module
- * Renders phases, directed paths, progression nodes, overlay image, and highlight states.
+ * Shared SVG Map Renderer Module
+ * Renders phases, directed paths, progression nodes, overlay image, highlight states,
+ * and dynamic pixel-width text fitting.
  */
 (() => {
   const SVG_NS = "http://www.w3.org/2000/svg";
@@ -161,10 +162,11 @@
           class: "edge-badge",
           transform: `translate(${bx}, ${by})`
         });
+        const badgeW = edge.id.length > 3 ? 38 : 34;
         const badgeRect = createSvgEl("rect", {
-          x: -17,
+          x: -badgeW / 2,
           y: -9,
-          width: 34,
+          width: badgeW,
           height: 18,
           class: "edge-badge-bg"
         });
@@ -222,22 +224,24 @@
           class: "node-accent-bar"
         });
 
+        const codeW = node.code.length > 3 ? 40 : 34;
         const codeRect = createSvgEl("rect", {
           x: 12,
           y: 12,
-          width: 34,
+          width: codeW,
           height: 20,
           class: "node-code-badge"
         });
         const codeText = createSvgEl("text", {
-          x: 29,
+          x: 12 + codeW / 2,
           y: 22.5,
           class: "node-code-text"
         });
         codeText.textContent = node.code;
 
+        const titleX = 12 + codeW + 7;
         const title = createSvgEl("text", {
-          x: 53,
+          x: titleX,
           y: 26,
           class: "node-title"
         });
@@ -278,17 +282,11 @@
           cx: 0,
           cy: 0,
           r: 10.5,
-          fill: "#1b7a42",
-          stroke: "#5ce08d",
-          "stroke-width": 1.6
+          class: "node-check-circle"
         });
         const checkMark = createSvgEl("path", {
           d: "M -4.5 0.2 L -1.2 3.5 L 5 -3.2",
-          fill: "none",
-          stroke: "#ecfff2",
-          "stroke-width": 2,
-          "stroke-linecap": "round",
-          "stroke-linejoin": "round"
+          class: "node-check-mark"
         });
         checkG.appendChild(checkCircle);
         checkG.appendChild(checkMark);
@@ -311,8 +309,7 @@
         nodeLayer.appendChild(g);
         nodeEls.set(node.id, g);
 
-        // Measure & fit text to exact box bounds (prevents any overflow)
-        const titleMaxW = NODE_W - 65;
+        const titleMaxW = NODE_W - titleX - 12;
         const subMaxW = NODE_W - 46;
         fitSvgText(title, node.title, titleMaxW);
         fitSvgText(subtitle, node.subtitle, subMaxW);
@@ -383,7 +380,7 @@
         if (isOutgoing) {
           pathEl.setAttribute(
             "marker-end",
-            edge.type === "dlc" ? "url(#arrow-dlc-bright)" : "url(#arrow-blood)"
+            edge.type === "dlc" ? "url(#arrow-dlc-bright)" : "url(#arrow-active)"
           );
         } else if (isIncoming) {
           pathEl.setAttribute("marker-end", "url(#arrow-gold)");
@@ -431,6 +428,6 @@
     };
   }
 
-  window.BloodborneMap = window.BloodborneMap || {};
-  window.BloodborneMap.createRenderer = createRenderer;
+  window.ProgressionMap = window.ProgressionMap || {};
+  window.ProgressionMap.createRenderer = createRenderer;
 })();

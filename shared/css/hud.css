@@ -1,5 +1,6 @@
 /* =========================================================
-   Top HUD Header, Search, Legend, Zoom & Overlay Popover
+   Shared Top HUD Header, Game Switcher, Search, Legend,
+   Zoom Controls & Overlay Popover
    ========================================================= */
 
 .hud-header {
@@ -12,11 +13,18 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   padding: 0 20px;
   background: linear-gradient(180deg, rgba(10, 11, 12, 0.98) 0%, rgba(13, 15, 16, 0.9) 85%, rgba(13, 15, 16, 0) 100%);
-  border-bottom: 1px solid rgba(150, 168, 158, 0.22);
+  border-bottom: 1px solid var(--header-border);
   backdrop-filter: blur(8px);
+}
+
+.brand-cluster {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
 }
 
 .brand {
@@ -24,22 +32,23 @@
   align-items: center;
   gap: 12px;
   min-width: 0;
+  text-decoration: none;
+  color: inherit;
 }
 
-/* Glowing Blood Moon emblem inside dark wrought-iron diamond */
 .brand-mark {
   width: 34px;
   height: 34px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(245, 34, 45, 0.55);
-  background: radial-gradient(circle at 50% 45%, #f5222d 0%, #a8121c 45%, #160a0c 100%);
-  color: #ffe8d6;
+  border: 1px solid var(--brand-mark-border);
+  background: var(--brand-mark-bg);
+  color: var(--brand-mark-color);
   font-family: var(--font-display);
   font-size: 15px;
   transform: rotate(45deg);
   flex-shrink: 0;
-  box-shadow: 0 0 18px rgba(245, 34, 45, 0.45), inset 0 0 8px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--brand-mark-shadow);
 }
 
 .brand-mark span {
@@ -48,8 +57,8 @@
 
 .brand-text h1 {
   font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 400;
+  font-size: 19px;
+  font-weight: var(--display-weight, 400);
   letter-spacing: 0.14em;
   color: var(--text-bone);
   text-transform: uppercase;
@@ -68,10 +77,98 @@
   white-space: nowrap;
 }
 
+/* In-Header Game Switcher */
+.game-switcher {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.switcher-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(15, 18, 19, 0.92);
+  border: 1px solid var(--border-gold);
+  color: var(--gold-antique);
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.switcher-btn:hover {
+  border-color: var(--gold-antique);
+  color: var(--text-bone);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.switcher-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 210px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-gold);
+  border-radius: 4px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.88);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 70;
+}
+
+.switcher-menu.open {
+  display: flex;
+}
+
+.switcher-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+  text-decoration: none;
+  color: var(--text-parchment);
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.switcher-link:last-child {
+  border-bottom: none;
+}
+
+.switcher-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-bone);
+}
+
+.switcher-link.is-current {
+  color: var(--gold-antique);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.switcher-tag {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  color: var(--text-ash);
+}
+
 .hud-controls {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   flex-wrap: nowrap;
 }
 
@@ -108,13 +205,13 @@
 
 .filter-btn.active {
   color: #fff2f0;
-  background: rgba(201, 24, 34, 0.28);
-  box-shadow: inset 0 -2px 0 var(--blood-bright);
+  background: var(--filter-active-bg);
+  box-shadow: inset 0 -2px 0 var(--accent-active);
 }
 
 .filter-btn[data-filter="dlc"].active {
-  color: #e4f8fa;
-  background: rgba(88, 155, 163, 0.25);
+  color: var(--dlc-text-active, #e4f8fa);
+  background: var(--filter-dlc-active-bg);
   box-shadow: inset 0 -2px 0 var(--dlc-bright);
 }
 
@@ -123,7 +220,7 @@
 }
 
 .search-input {
-  width: 195px;
+  width: 185px;
   background: rgba(14, 17, 18, 0.94);
   border: 1px solid var(--border-iron);
   border-radius: 3px;
@@ -142,7 +239,7 @@
 
 .search-input:focus {
   border-color: var(--mist-light);
-  width: 225px;
+  width: 215px;
 }
 
 .search-results {
@@ -176,7 +273,7 @@
 }
 
 .search-item:hover {
-  background: rgba(201, 24, 34, 0.16);
+  background: var(--search-hover-bg);
 }
 
 .search-item-code {
@@ -214,7 +311,7 @@
 .hud-btn.active {
   border-color: var(--gold-antique);
   color: var(--gold-antique);
-  background: rgba(230, 184, 92, 0.12);
+  background: var(--gold-tint-bg);
 }
 
 .progress-pill {
@@ -222,7 +319,7 @@
   align-items: center;
   gap: 8px;
   padding: 5px 12px;
-  border: 1px solid rgba(150, 168, 158, 0.26);
+  border: 1px solid var(--border-gold);
   background: rgba(15, 18, 19, 0.92);
   border-radius: 3px;
   font-family: var(--font-display);
@@ -255,7 +352,7 @@
   gap: 14px;
   padding: 8px 14px;
   background: rgba(13, 16, 17, 0.92);
-  border: 1px solid rgba(150, 168, 158, 0.22);
+  border: 1px solid var(--header-border);
   border-radius: 3px;
   backdrop-filter: blur(6px);
   font-family: var(--font-ui);
@@ -276,15 +373,15 @@
   display: inline-block;
 }
 
-.swatch-main { background: var(--mist-light); }
-.swatch-opt { border-top: 2px dashed #7c8982; }
+.swatch-main { background: var(--edge-main-color); }
+.swatch-opt { border-top: 2px dashed var(--text-ash); }
 .swatch-secret { border-top: 2px dotted var(--secret-bright); }
 .swatch-dlc { border-top: 2px dashed var(--dlc-bright); }
 
 .zoom-controls {
   display: flex;
   background: rgba(13, 16, 17, 0.94);
-  border: 1px solid rgba(150, 168, 158, 0.24);
+  border: 1px solid var(--header-border);
   border-radius: 3px;
   overflow: hidden;
 }
@@ -377,7 +474,7 @@
   transform: translateX(-50%);
   z-index: 25;
   background: rgba(13, 16, 17, 0.9);
-  border: 1px solid rgba(150, 168, 158, 0.25);
+  border: 1px solid var(--header-border);
   padding: 6px 14px;
   border-radius: 3px;
   font-family: var(--font-body);

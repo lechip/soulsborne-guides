@@ -3,188 +3,109 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0b0c" />
-  <title>Bloodborne — Hunter's Progression Map</title>
+  <meta name="theme-color" content="#070809" />
+  <title>Progression Maps — Bloodborne &amp; Elden Ring</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=IM+Fell+English+SC&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/theme.css" />
-  <link rel="stylesheet" href="css/hud.css" />
-  <link rel="stylesheet" href="css/map.css" />
-  <link rel="stylesheet" href="css/drawer.css" />
-  <link rel="stylesheet" href="css/responsive.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=IM+Fell+English+SC&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/hub.css" />
 </head>
 <body>
-  <!-- Top HUD -->
-  <header class="hud-header">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true"><span>✦</span></div>
-      <div class="brand-text">
-        <h1>Bloodborne</h1>
-        <p>Hunter's Progression Map · Base Game &amp; The Old Hunters</p>
-      </div>
-    </div>
+  <main class="hub-shell">
+    <header class="hub-header">
+      <div class="hub-kicker">Interactive Spoiler-Light Walkthroughs</div>
+      <h1>Progression Maps</h1>
+      <p>Navigate branching regions, optional bosses, secret triggers, and DLC expansions with numbered node-and-path maps.</p>
+    </header>
 
-    <div class="hud-controls">
-      <div class="filter-group" role="group" aria-label="Filter routes">
-        <button class="filter-btn active" data-filter="all">All</button>
-        <button class="filter-btn" data-filter="main">Main</button>
-        <button class="filter-btn" data-filter="optional">Optional</button>
-        <button class="filter-btn" data-filter="dlc">DLC</button>
-      </div>
+    <section class="guide-grid" aria-label="Available game progression guides">
+      <!-- Bloodborne Card -->
+      <a class="guide-card card-bloodborne" href="bloodborne/index.html">
+        <div class="card-top">
+          <div class="card-emblem" aria-hidden="true"><span>✦</span></div>
+          <h2 class="card-title">Bloodborne</h2>
+          <div class="card-subtitle">Base Game &amp; The Old Hunters DLC</div>
+          <p class="card-desc">
+            Track the hunt from Central Yharnam through the Blood Moon and Nightmare realms, with numbered paths, suggested Blood Levels, and Fextralife route order.
+          </p>
+          <div class="card-tags">
+            <span class="tag">25 Nodes</span>
+            <span class="tag">30 Paths</span>
+            <span class="tag">The Old Hunters</span>
+          </div>
+        </div>
 
-      <div class="search-wrap">
-        <input
-          id="search-input"
-          class="search-input"
-          type="text"
-          placeholder="Search boss, area, code…"
-          autocomplete="off"
-        />
-        <div id="search-results" class="search-results"></div>
-      </div>
+        <div class="card-footer">
+          <div class="progress-row">
+            <span>Saved Progress</span>
+            <strong id="bb-progress-label">0 / 25</strong>
+          </div>
+          <div class="progress-track">
+            <div id="bb-progress-bar" class="progress-fill"></div>
+          </div>
+          <div class="card-cta">
+            <span>Enter Yharnam</span>
+            <span aria-hidden="true">→</span>
+          </div>
+        </div>
+      </a>
 
-      <button id="order-toggle-btn" class="hud-btn" title="Show Fextralife recommended step order (#1–#25)">
-        Route Order
-      </button>
+      <!-- Elden Ring Card -->
+      <a class="guide-card card-elden" href="elden-ring/index.html">
+        <div class="card-top">
+          <div class="card-emblem" aria-hidden="true"><span>✧</span></div>
+          <h2 class="card-title">Elden Ring</h2>
+          <div class="card-subtitle">Lands Between &amp; Shadow of the Erdtree</div>
+          <p class="card-desc">
+            Expanded checkpoint graph covering Limgrave to the Ashen Capital, Ranni's Eternal Cities, Haligtree, and the Realm of Shadow with Rune Levels, Weapon Upgrades, and Scadutree tiers.
+          </p>
+          <div class="card-tags">
+            <span class="tag">62 Nodes</span>
+            <span class="tag">68 Paths</span>
+            <span class="tag">Shadow of the Erdtree</span>
+          </div>
+        </div>
 
-      <button id="overlay-toggle-btn" class="hud-btn" title="Optional background game map overlay">
-        Map Overlay
-      </button>
+        <div class="card-footer">
+          <div class="progress-row">
+            <span>Saved Progress</span>
+            <strong id="er-progress-label">0 / 62</strong>
+          </div>
+          <div class="progress-track">
+            <div id="er-progress-bar" class="progress-fill"></div>
+          </div>
+          <div class="card-cta">
+            <span>Enter the Lands Between</span>
+            <span aria-hidden="true">→</span>
+          </div>
+        </div>
+      </a>
+    </section>
 
-      <div id="progress-text" class="progress-pill">
-        Slain / Cleared: <strong>0 / 25</strong>
-      </div>
-    </div>
-  </header>
-
-  <!-- Subtle initial hint -->
-  <div id="hint-toast" class="hint-toast">
-    Tap any node (e.g. <strong>02 · Father Gascoigne</strong>) to see next paths · Drag to pan · Pinch or scroll to zoom
-  </div>
-
-  <!-- Optional Map Overlay Popover -->
-  <aside id="overlay-popover" class="overlay-popover" aria-label="Map overlay controls">
-    <h3>Map Image Overlay</h3>
-    <p>Ready for future alignment: load any Yharnam map image behind the logical node graph.</p>
-    <div class="overlay-field">
-      <label for="overlay-file">Image File (PNG / JPG / WebP)</label>
-      <input id="overlay-file" type="file" accept="image/*" />
-    </div>
-    <div class="overlay-field">
-      <label for="overlay-opacity">Opacity</label>
-      <input id="overlay-opacity" type="range" min="0.05" max="0.9" step="0.05" value="0.35" />
-    </div>
-    <div class="overlay-field">
-      <label for="overlay-scale">Scale</label>
-      <input id="overlay-scale" type="range" min="0.5" max="2.0" step="0.05" value="1.0" />
-    </div>
-    <div class="overlay-actions">
-      <button id="overlay-clear" class="hud-btn">Clear Image</button>
-    </div>
-  </aside>
-
-  <!-- Main Interactive SVG Viewport -->
-  <main id="map-viewport" class="map-viewport">
-    <svg id="map-svg" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <!-- Arrowhead markers -->
-        <marker id="arrow-default" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="rgba(148, 166, 156, 0.72)" />
-        </marker>
-        <marker id="arrow-blood" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#f21d28" />
-        </marker>
-        <marker id="arrow-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#e8b85c" />
-        </marker>
-        <marker id="arrow-dlc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="rgba(110, 178, 184, 0.8)" />
-        </marker>
-        <marker id="arrow-dlc-bright" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#92dce0" />
-        </marker>
-      </defs>
-
-      <g id="world-group">
-        <!-- Reserved layer for future game map image overlay -->
-        <g id="overlay-layer"></g>
-        <!-- Phase / Act region frames -->
-        <g id="phase-layer"></g>
-        <!-- Optional Fextralife recommended step polyline -->
-        <g id="recommended-layer"></g>
-        <!-- Directed progression paths -->
-        <g id="edge-layer"></g>
-        <!-- Interactive progression nodes -->
-        <g id="node-layer"></g>
-      </g>
-    </svg>
+    <footer class="hub-footer">
+      Progress saves locally in your browser · Works offline &amp; on mobile touchscreens
+    </footer>
   </main>
 
-  <!-- Right Detail Drawer / Mobile Bottom Sheet (Hunter's Journal) -->
-  <aside id="detail-drawer" class="detail-drawer" aria-label="Node details">
-    <div class="drawer-handle" aria-hidden="true"><span></span></div>
-    <div id="drawer-header" class="drawer-header">
-      <button id="drawer-close" class="drawer-close" aria-label="Close panel">&times;</button>
-      <div id="drawer-meta" class="drawer-meta-row"></div>
-      <h2 id="drawer-title" class="drawer-title">Select a Node</h2>
-      <div id="drawer-subtitle" class="drawer-subtitle"></div>
-    </div>
+  <script>
+    (() => {
+      function hydrateProgress(storageKey, total, labelId, barId) {
+        try {
+          const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+          const count = Array.isArray(saved) ? Math.min(saved.length, total) : 0;
+          const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+          const labelEl = document.getElementById(labelId);
+          const barEl = document.getElementById(barId);
+          if (labelEl) labelEl.textContent = `${count} / ${total} (${pct}%)`;
+          if (barEl) barEl.style.width = `${pct}%`;
+        } catch (_) {
+          // Ignore storage errors
+        }
+      }
 
-    <div class="drawer-body">
-      <p id="drawer-summary" class="drawer-summary"></p>
-
-      <div class="info-grid">
-        <div class="info-box">
-          <div class="info-label">Key / Trigger</div>
-          <div id="drawer-key-item" class="info-value">—</div>
-        </div>
-        <div class="info-box">
-          <div class="info-label">Suggested Level</div>
-          <div id="drawer-rec-level" class="info-value">—</div>
-        </div>
-      </div>
-
-      <button id="complete-btn" class="complete-btn">Mark Node Completed</button>
-
-      <div>
-        <div class="section-heading">
-          <span>Next Possible Paths</span>
-        </div>
-        <div id="next-paths-list" class="path-list"></div>
-      </div>
-
-      <div>
-        <div class="section-heading">
-          <span>Reached From</span>
-        </div>
-        <div id="prev-paths-list" class="path-list"></div>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Bottom Legend & Zoom Controls -->
-  <div class="bottom-left-bar">
-    <div class="legend-card" aria-label="Map legend">
-      <span class="legend-item"><span class="legend-swatch swatch-main"></span> Main Path</span>
-      <span class="legend-item"><span class="legend-swatch swatch-opt"></span> Optional</span>
-      <span class="legend-item"><span class="legend-swatch swatch-secret"></span> Secret / Trigger</span>
-      <span class="legend-item"><span class="legend-swatch swatch-dlc"></span> The Old Hunters DLC</span>
-    </div>
-
-    <div class="zoom-controls" aria-label="Zoom controls">
-      <button id="zoom-out" class="zoom-btn" title="Zoom out">−</button>
-      <button id="zoom-fit" class="zoom-btn" title="Fit entire map">Fit</button>
-      <button id="zoom-in" class="zoom-btn" title="Zoom in">+</button>
-    </div>
-  </div>
-
-  <script src="js/data.js"></script>
-  <script src="js/state.js"></script>
-  <script src="js/renderer.js"></script>
-  <script src="js/camera.js"></script>
-  <script src="js/drawer.js"></script>
-  <script src="js/hud.js"></script>
-  <script src="js/main.js"></script>
+      hydrateProgress("bloodborne_map_completed_v1", 25, "bb-progress-label", "bb-progress-bar");
+      hydrateProgress("elden_ring_map_completed_v1", 62, "er-progress-label", "er-progress-bar");
+    })();
+  </script>
 </body>
 </html>

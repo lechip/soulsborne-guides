@@ -1,10 +1,10 @@
 /**
- * Application Entry Point
+ * Shared Application Entry Point
  * Wires together Store, Camera, Renderer, Drawer, and HUD modules.
  */
 (() => {
-  const { Store, createCamera, createRenderer, createDrawer, createHud } = window.BloodborneMap;
-  const { state, nodeById } = Store;
+  const { Store, createCamera, createRenderer, createDrawer, createHud } = window.ProgressionMap;
+  const { meta, state, nodeById } = Store;
 
   let renderer;
   let camera;
@@ -72,5 +72,9 @@
   // Initial render & camera framing
   renderer.renderAll();
   hud.updateProgress();
-  camera.focusInitialView(nodeById.get("father_gascoigne"));
+
+  const initialNode =
+    (meta.initialMobileFocusId && nodeById.get(meta.initialMobileFocusId)) ||
+    Store.data.nodes[0];
+  camera.focusInitialView(initialNode);
 })();

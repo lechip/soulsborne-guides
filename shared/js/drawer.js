@@ -1,11 +1,11 @@
 /**
- * Hunter's Journal Drawer Module
- * Renders selected node details, outgoing/incoming paths, completion toggle,
- * and mobile swipe-down dismissal.
+ * Shared Journal Drawer Module
+ * Renders selected node details, dynamic game-specific metadata (e.g., Weapon Upgrade /
+ * Scadutree Blessing), outgoing/incoming paths, completion toggle, and mobile swipe-down dismissal.
  */
 (() => {
   function createDrawer({ store, onSelectNode, onToggleComplete, onClose }) {
-    const { state, nodeById, outgoingMap, incomingMap } = store;
+    const { meta, state, nodeById, outgoingMap, incomingMap } = store;
 
     const drawer = document.getElementById("detail-drawer");
     const drawerHeader = document.getElementById("drawer-header");
@@ -15,18 +15,20 @@
     const drawerTitle = document.getElementById("drawer-title");
     const drawerSubtitle = document.getElementById("drawer-subtitle");
     const drawerSummary = document.getElementById("drawer-summary");
-    const drawerKeyItem = document.getElementById("drawer-key-item");
-    const drawerRecLevel = document.getElementById("drawer-rec-level");
+    const drawerInfoGrid = document.getElementById("drawer-info-grid");
     const completeBtn = document.getElementById("complete-btn");
     const nextPathsList = document.getElementById("next-paths-list");
     const prevPathsList = document.getElementById("prev-paths-list");
 
+    const dlcLabel = meta.dlcBadgeLabel || "DLC";
+    const levelPrefix = meta.levelPrefix || "Lv";
+    const startNote = meta.startEmptyNote || "Starting point of the journey.";
+    const endNote = meta.endEmptyNote || "End of this branch. Return to another hub to continue.";
+
     function renderPathCards(container, edges, isIncoming) {
       container.innerHTML = "";
       if (edges.length === 0) {
-        container.innerHTML = isIncoming
-          ? `<div class="empty-note">Starting point of the hunt.</div>`
-          : `<div class="empty-note">End of this branch. Return to another hub or continue the main hunt.</div>`;
+        container.innerHTML = `<div class="empty-note">${isIncoming ? startNote : endNote}</div>`;
         return;
       }
 
@@ -49,12 +51,54 @@
       });
     }
 
+    function renderInfoGrid(node) {
+      const boxes = [
+        {
+          label: "Key / Trigger",
+          value: node.keyItem || "None",
+          full: false
+        },
+        {
+          label: "Suggested Level",
+          value: node.recommendedLevel ? `${levelPrefix} ${node.recommendedLevel}` : "—",
+          full: false
+        }
+      ];
+
+      if (node.scaduLevel) {
+        boxes.push({
+          label: "Scadutree Blessing",
+          value: node.scaduLevel,
+          full: !node.upgradeLevel
+        });
+      }
+
+      if (node.upgradeLevel) {
+        boxes.push({
+          label: "Weapon Upgrade",
+          value: node.upgradeLevel,
+          full: !node.scaduLevel
+        });
+      }
+
+      drawerInfoGrid.innerHTML = boxes
+        .map(
+          b => `
+            <div class="info-box${b.full ? " info-span-full" : ""}">
+              <div class="info-label">${b.label}</div>
+              <div class="info-value">${b.value}</div>
+            </div>
+          `
+        )
+        .join("");
+    }
+
     function render(node) {
       drawerHeader.classList.toggle("is-dlc", node.category === "dlc");
 
       const catLabel =
         node.category === "main" ? "Main Route" :
-        node.category === "dlc" ? "The Old Hunters DLC" :
+        node.category === "dlc" ? dlcLabel :
         "Optional";
 
       drawerMeta.innerHTML = `
@@ -66,8 +110,7 @@
       drawerTitle.textContent = node.title;
       drawerSubtitle.textContent = node.subtitle;
       drawerSummary.textContent = node.summary;
-      drawerKeyItem.textContent = node.keyItem || "None";
-      drawerRecLevel.textContent = `BL ${node.recommendedLevel || "—"}`;
+      renderInfoGrid(node);
 
       const isDone = state.completed.has(node.id);
       completeBtn.classList.toggle("is-done", isDone);
@@ -88,7 +131,6 @@
       document.body.classList.remove("drawer-open");
     }
 
-    // Bind controls
     drawerClose.addEventListener("click", onClose);
     completeBtn.addEventListener("click", onToggleComplete);
 
@@ -109,6 +151,6 @@
     return { open, close, render };
   }
 
-  window.BloodborneMap = window.BloodborneMap || {};
-  window.BloodborneMap.createDrawer = createDrawer;
+  window.ProgressionMap = window.ProgressionMap || {};
+  window.ProgressionMap.createDrawer = createDrawer;
 })();

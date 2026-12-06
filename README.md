@@ -1,41 +1,61 @@
-# Bloodborne — Hunter's Progression Map
+# FromSoftware Progression Maps — Bloodborne & Elden Ring
 
-An interactive, spoiler-light HTML node map for navigating **Bloodborne** and **The Old Hunters** DLC, modeled after the Fextralife Game Progress Route.
+Interactive, spoiler-light HTML/SVG progression maps for **Bloodborne** (+ *The Old Hunters*) and **Elden Ring** (+ *Shadow of the Erdtree*), modeled after the Fextralife Game Progress Routes.
 
-**Live Site (GitHub Pages):** https://lechip.github.io/bloodborne-guide/
+## Guides Included
+
+- **Progression Hub (`/`)**: Landing page with live `localStorage` completion counters for every guide.
+- **Bloodborne (`/bloodborne/`)**: 25 nodes · 30 numbered paths covering Central Yharnam through the Blood Moon finale and *The Old Hunters* DLC.
+- **Elden Ring (`/elden-ring/`)**: 62 expanded checkpoint nodes · 68 numbered paths covering Limgrave to the Ashen Capital, Ranni's Eternal Cities, Haligtree, Mohgwyn Palace, and *Shadow of the Erdtree* (with Rune Levels, Weapon Upgrade tiers, and Scadutree Blessing ranks).
 
 ## Features
 
-- **Interactive Node & Path Graph:** Click any node (e.g., `02 · Father Gascoigne`, `03 · Cathedral Ward`, `05 · Vicar Amelia`) to illuminate all reachable next paths and inspect unlock requirements in the **Hunter's Journal** panel.
-- **Numbered Progression:**
-  - Nodes are coded by route & branch (`01`–`12`, optional branches `01a`, `04a`–`04c`, `07a`–`07b`, `09a`, `11a`, and DLC `D1`–`D4`, `D3a`).
-  - Paths are numbered (`P01`–`P25`, `PD1`–`PD5`).
-  - Toggle **Route Order** in the header to display Fextralife's recommended step order (`#1`–`#25`).
-- **Spoiler-Light Design:** Concise area/boss labels, key items, and suggested Blood Levels without story spoilers.
-- **Playthrough Checklist:** Mark nodes as completed; progress is saved locally in `localStorage`.
-- **Filters & Search:** Filter by `All`, `Main`, `Optional`, or `DLC`, and search by boss, area, or node code.
-- **Future Map Overlay Ready:** Includes a **Map Overlay** tool to load a Yharnam map image behind the SVG node graph with adjustable opacity and scale.
+- **Shared Zero-Build Engine:** Single modular CSS/JS engine under `shared/` reused by every game guide — works identically on GitHub Pages and when opened directly via `file://`.
+- **Click-to-Navigate Next Paths:** Click any node to illuminate all reachable next paths, dim unrelated branches, and inspect unlock triggers in the journal drawer.
+- **Numbered Progression & Route Order:** Every node and path is numbered; toggle **Route Order** to view Fextralife's recommended step sequence.
+- **In-Header Game Switcher:** Jump seamlessly between the Hub, Bloodborne, and Elden Ring from any page.
+- **Playthrough Checklist:** Saved locally per game in `localStorage` (`bloodborne_map_completed_v1` and `elden_ring_map_completed_v1`).
+- **Mobile-First Touch Support:** 1-finger drag pan, 2-finger pinch-to-zoom, and a swipe-down bottom sheet journal on screens `≤ 768px`.
+- **Future Map Overlay Ready:** Built-in **Map Overlay** tool to align a game world map image behind the logical SVG node graph.
 
 ## Project Structure
 
 ```
-├── index.html          # Main entry point & SVG map shell
+├── index.html                  # Multi-game Hub landing page
 ├── css/
-│   ├── theme.css       # Color palette, fonts, reset & atmospheric backdrop
-│   ├── hud.css         # Top bar, filters, search, legend, zoom & overlay controls
-│   ├── map.css         # SVG phase frames, paths, animations & node cards
-│   ├── drawer.css      # Hunter's Journal detail panel & path cards
-│   └── responsive.css  # Tablet & mobile bottom-sheet / touch layout
-└── js/
-    ├── data.js         # Progression nodes, numbered paths & phase definitions
-    ├── state.js        # Central state, adjacency maps & localStorage persistence
-    ├── renderer.js     # SVG rendering & active/completed highlight states
-    ├── camera.js       # Pan, wheel zoom, touch drag & pinch-to-zoom
-    ├── drawer.js       # Hunter's Journal UI & mobile swipe-to-dismiss
-    ├── hud.js          # Filters, search dropdown, route order & overlay controls
-    └── main.js         # App bootstrap & module wiring
+│   └── hub.css                 # Hub landing page styles
+├── shared/
+│   ├── css/                    # Shared structural CSS (base, hud, map, drawer, responsive)
+│   └── js/                     # Shared engine (state, renderer, camera, drawer, hud, main)
+├── bloodborne/
+│   ├── index.html              # Bloodborne route (/bloodborne/)
+│   ├── css/theme.css           # Blood Moon crimson & misty sage-verdigris theme
+│   └── js/data.js              # 25 nodes, 30 paths + Bloodborne metadata
+└── elden-ring/
+    ├── index.html              # Elden Ring route (/elden-ring/)
+    ├── css/theme.css           # Erdtree Gold & Night Obsidian theme
+    └── js/data.js              # 62 nodes, 68 paths + Elden Ring & DLC metadata
 ```
 
 ## Local Usage
 
-No build step or dependencies required — simply open `index.html` in any modern browser.
+No build step or dependencies required — open `index.html` (or directly open `bloodborne/index.html` / `elden-ring/index.html`) in any modern browser.
+
+## Hosting Multiple Guides on GitHub Pages
+
+GitHub Pages natively serves every subfolder containing an `index.html` as a clean route from the same repository (`/` hub, `/bloodborne/`, `/elden-ring/`).
+
+If you rename the repository on GitHub (e.g. from `bloodborne-guide` to `fromsoft-guides`):
+1. Rename the repo in **Settings → General → Repository name**.
+2. Update your local remote:
+   ```bash
+   git remote set-url origin https://github.com/lechip/<new-repo-name>.git
+   ```
+3. Your live routes will be available at:
+   - `https://lechip.github.io/<new-repo-name>/`
+   - `https://lechip.github.io/<new-repo-name>/bloodborne/`
+   - `https://lechip.github.io/<new-repo-name>/elden-ring/`
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).

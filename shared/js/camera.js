@@ -1,5 +1,5 @@
 /**
- * Camera Controller Module
+ * Shared Camera Controller Module
  * Handles pan, wheel zoom, 1-finger touch drag, 2-finger pinch-to-zoom, and framing.
  */
 (() => {
@@ -27,6 +27,14 @@
     let pinchOriginTx = 0;
     let pinchOriginTy = 0;
 
+    function getMinScale() {
+      const vw = viewport.clientWidth || 1000;
+      const vh = viewport.clientHeight || 700;
+      const { width, height } = data.worldBounds;
+      const fit = Math.min(vw / width, vh / height);
+      return Math.max(0.12, Math.min(0.2, fit * 0.8));
+    }
+
     function applyTransform() {
       worldGroup.setAttribute(
         "transform",
@@ -44,7 +52,7 @@
 
       const scaleX = (vw - padX * 2) / width;
       const scaleY = (vh - padY * 2) / height;
-      cam.scale = Math.max(0.2, Math.min(1.0, Math.min(scaleX, scaleY)));
+      cam.scale = Math.max(getMinScale(), Math.min(1.0, Math.min(scaleX, scaleY)));
       cam.tx = (vw - width * cam.scale) / 2;
       cam.ty = (vh - height * cam.scale) / 2 + (isMobile ? 36 : 18);
       applyTransform();
@@ -84,7 +92,7 @@
 
     function zoomAt(factor, clientX, clientY) {
       const prevScale = cam.scale;
-      const nextScale = Math.max(0.2, Math.min(2.2, prevScale * factor));
+      const nextScale = Math.max(getMinScale(), Math.min(2.2, prevScale * factor));
       const ratio = nextScale / prevScale;
 
       cam.tx = clientX - (clientX - cam.tx) * ratio;
@@ -98,7 +106,6 @@
     }
 
     function bindEvents() {
-      // Mouse pan
       viewport.addEventListener("mousedown", (e) => {
         if (e.button !== 0) return;
         isPanning = true;
@@ -125,13 +132,11 @@
         viewport.classList.remove("dragging");
       });
 
-      // Mouse wheel zoom
       viewport.addEventListener("wheel", (e) => {
         e.preventDefault();
         zoomAt(e.deltaY < 0 ? 1.12 : 0.89, e.clientX, e.clientY);
       }, { passive: false });
 
-      // Touch pan & pinch-to-zoom
       viewport.addEventListener("touchstart", (e) => {
         if (e.touches.length === 1) {
           touchMode = "pan";
@@ -170,7 +175,7 @@
           const dist = getTouchDist(t1, t2) || 1;
           const curMidX = (t1.clientX + t2.clientX) / 2;
           const curMidY = (t1.clientY + t2.clientY) / 2;
-          const nextScale = Math.max(0.2, Math.min(2.2, pinchStartScale * (dist / pinchStartDist)));
+          const nextScale = Math.max(getMinScale(), Math.min(2.2, pinchStartScale * (dist / pinchStartDist)));
           const ratio = nextScale / pinchStartScale;
 
           cam.scale = nextScale;
@@ -192,13 +197,11 @@
         }
       });
 
-      // Background click clears selection
       svg.addEventListener("click", () => {
         if (didDrag) return;
         onBackgroundClick();
       });
 
-      // Zoom control buttons
       document.getElementById("zoom-in").addEventListener("click", () => {
         zoomAt(1.22, viewport.clientWidth / 2, viewport.clientHeight / 2);
       });
@@ -223,6 +226,6 @@
     };
   }
 
-  window.BloodborneMap = window.BloodborneMap || {};
-  window.BloodborneMap.createCamera = createCamera;
+  window.ProgressionMap = window.ProgressionMap || {};
+  window.ProgressionMap.createCamera = createCamera;
 })();

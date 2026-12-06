@@ -2,14 +2,22 @@
  * Bloodborne Interactive Progression Map Data
  * Based on the Fextralife Bloodborne Game Progress Route (Base Game + The Old Hunters DLC).
  * Spoiler-light descriptions designed for navigation without spoiling story reveals.
- *
- * Overlay Note:
- * All node coordinates (x, y) live in world-space (worldBounds).
- * To overlay a game map image later, set overlayConfig.imageUrl or use the
- * built-in "Map Overlay" tool in the toolbar.
  */
 
-const BLOODBORNE_MAP_DATA = {
+window.GAME_MAP_DATA = {
+  meta: {
+    id: "bloodborne",
+    title: "Bloodborne",
+    subtitle: "Hunter's Progression Map · Base Game & The Old Hunters",
+    storageKey: "bloodborne_map_completed_v1",
+    levelPrefix: "BL",
+    dlcBadgeLabel: "The Old Hunters DLC",
+    progressLabel: "Slain / Cleared",
+    initialMobileFocusId: "father_gascoigne",
+    startEmptyNote: "Starting point of the hunt.",
+    endEmptyNote: "End of this branch. Return to another hub or continue the main hunt."
+  },
+
   worldBounds: {
     width: 2760,
     height: 1460
