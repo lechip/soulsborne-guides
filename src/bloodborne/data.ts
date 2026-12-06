@@ -4,7 +4,9 @@
  * Spoiler-light descriptions designed for navigation without spoiling story reveals.
  */
 
-window.GAME_MAP_DATA = {
+import type { GameMapData } from "../shared/types";
+
+export const BLOODBORNE_DATA: GameMapData = {
   meta: {
     id: "bloodborne",
     title: "Bloodborne",

@@ -87,25 +87,6 @@
     </footer>
   </main>
 
-  <script>
-    (() => {
-      function hydrateProgress(storageKey, total, labelId, barId) {
-        try {
-          const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
-          const count = Array.isArray(saved) ? Math.min(saved.length, total) : 0;
-          const pct = total > 0 ? Math.round((count / total) * 100) : 0;
-          const labelEl = document.getElementById(labelId);
-          const barEl = document.getElementById(barId);
-          if (labelEl) labelEl.textContent = `${count} / ${total} (${pct}%)`;
-          if (barEl) barEl.style.width = `${pct}%`;
-        } catch (_) {
-          // Ignore storage errors
-        }
-      }
-
-      hydrateProgress("bloodborne_map_completed_v1", 25, "bb-progress-label", "bb-progress-bar");
-      hydrateProgress("elden_ring_map_completed_v1", 62, "er-progress-label", "er-progress-bar");
-    })();
-  </script>
+  <script type="module" src="/src/hub/main.ts"></script>
 </body>
 </html>

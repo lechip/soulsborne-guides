@@ -4,31 +4,35 @@ Guidance for AI coding agents working in this repository.
 
 ## Project Overview
 
-A multi-game, spoiler-light HTML/SVG interactive progression hub hosting:
+A multi-game, spoiler-light TypeScript + Vite interactive progression hub hosting:
 - **Bloodborne** (+ *The Old Hunters* DLC) at `/bloodborne/`
 - **Elden Ring** (+ *Shadow of the Erdtree* DLC) at `/elden-ring/`
 - **Progression Hub** landing page at `/`
 
-Both guides are modeled after Fextralife's Game Progress Routes and share a single zero-build progression engine.
+Both guides are modeled after Fextralife's Game Progress Routes and share a single typed progression engine with zero runtime dependencies.
 
-- **Hosting:** GitHub Pages from `main` (`/ (root)`), serving `/`, `/bloodborne/`, and `/elden-ring/`.
+- **Hosting:** GitHub Pages via GitHub Actions (`.github/workflows/deploy.yml`), building `dist/` from `main` with `base: "./"` so any repository name works seamlessly.
 
 ## Architecture & Constraints
 
-- **Zero-Build Static Site:** Every route (`/`, `/bloodborne/`, `/elden-ring/`) must work both on GitHub Pages (HTTP) **and** when opened directly via `file://` in a browser. Do **not** introduce a build step, bundler, or `<script type="module">` (which fails under `file://` CORS) unless explicitly requested. Use relative links (`./`, `../`) everywhere.
+- **TypeScript + Vite Multi-Page Static Site:**
+  - `package.json`, `tsconfig.json` (`strict: true`), and `vite.config.ts` (3 entry points: `index.html`, `bloodborne/index.html`, `elden-ring/index.html`).
+  - Keep **zero runtime dependencies** — TypeScript and Vite are `devDependencies` only.
+  - `npm run build` runs `tsc --noEmit && vite build` to guarantee strict type safety before bundling.
 - **Shared Engine + Per-Game Data/Themes:**
-  - `index.html` & `css/hub.css` — Root Hub landing page with live `localStorage` progress counters.
+  - `index.html` & `css/hub.css` — Root Hub landing page (`src/hub/main.ts`) with live `localStorage` progress counters.
   - `shared/css/` — Game-agnostic structural CSS (`base.css`, `hud.css`, `map.css`, `drawer.css`, `responsive.css`) driven entirely by CSS custom properties.
-  - `shared/js/` — Game-agnostic engine under the `window.ProgressionMap` namespace reading `window.GAME_MAP_DATA`:
-    - `state.js` — Central state, adjacency maps, and per-game `localStorage` persistence (`data.meta.storageKey`).
-    - `renderer.js` — SVG rendering, highlight states, and `getComputedTextLength()` text fitting.
-    - `camera.js` — Mouse pan/wheel zoom, 1-finger touch drag, 2-finger pinch-to-zoom, and dynamic `minScale` framing.
-    - `drawer.js` — Detail panel, dynamic metadata boxes (e.g., Weapon Upgrade & Scadutree Blessing), and mobile swipe-down dismissal.
-    - `hud.js` — Game switcher menu, filters, search, route order toggle, progress counter, and overlay popover.
-    - `main.js` — Module wiring and initialization.
-  - `bloodborne/` — Bloodborne `index.html`, `css/theme.css`, and `js/data.js` (`storageKey: "bloodborne_map_completed_v1"` — do not rename so existing progress persists).
-  - `elden-ring/` — Elden Ring `index.html`, `css/theme.css`, and `js/data.js` (`storageKey: "elden_ring_map_completed_v1"`).
-- **Future Map Overlay Readiness:** Preserve world-space coordinates in each game's `js/data.js` and the `<g id="overlay-layer">` inside `#world-group`.
+  - `src/shared/` — Game-agnostic TypeScript engine:
+    - `types.ts` — Shared interfaces (`GameMapData`, `MapNode`, `MapEdge`, `GameMeta`, `MapStore`, etc.).
+    - `state.ts` — `createStore(data)`, adjacency maps, and per-game `localStorage` persistence (`data.meta.storageKey`).
+    - `renderer.ts` — SVG rendering, highlight states, and `getComputedTextLength()` text fitting.
+    - `camera.ts` — Mouse pan/wheel zoom, 1-finger touch drag, 2-finger pinch-to-zoom, and dynamic `minScale` framing.
+    - `drawer.ts` — Detail panel, dynamic metadata boxes (e.g., Weapon Upgrade & Scadutree Blessing), and mobile swipe-down dismissal.
+    - `hud.ts` — Game switcher menu, filters, search, route order toggle, progress counter, and overlay popover.
+    - `bootstrap.ts` — `initProgressionMap(data)` wiring all modules together.
+  - `bloodborne/` + `src/bloodborne/` — Bloodborne `index.html`, `css/theme.css`, `data.ts` (`storageKey: "bloodborne_map_completed_v1"` — do not rename so existing progress persists), and `main.ts`.
+  - `elden-ring/` + `src/elden-ring/` — Elden Ring `index.html`, `css/theme.css`, `data.ts` (`storageKey: "elden_ring_map_completed_v1"`), and `main.ts`.
+- **Future Map Overlay Readiness:** Preserve world-space coordinates in each game's `data.ts` and the `<g id="overlay-layer">` inside `#world-group`.
 
 ## Design & Content Guidelines
 
@@ -51,8 +55,8 @@ Both guides are modeled after Fextralife's Game Progress Routes and share a sing
   - Format: `<type>(<optional scope>): <short imperative summary>`
   - Common types: `feat`, `fix`, `style`, `refactor`, `docs`, `chore`, `perf`
   - Examples:
-    - `refactor(shared): extract game-agnostic progression map engine`
+    - `refactor(ts): migrate progression engine and guides to Vite and TypeScript`
+    - `ci(pages): add GitHub Actions workflow to build and deploy dist`
     - `feat(elden-ring): add 62-node Lands Between and Shadow of the Erdtree map`
-    - `feat(hub): add multi-game landing page and in-header switcher`
-    - `docs: update README and AGENTS.md for multi-guide architecture`
+    - `docs: update README and AGENTS.md for Vite + TypeScript setup`
 - **Review Before Pushing:** For visual, theme, or major structural changes, keep changes local for user preview and wait for approval before pushing to `origin/main` unless the user explicitly asks to commit and push.

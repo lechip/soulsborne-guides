@@ -7,7 +7,9 @@
  * Spoiler-light descriptions focused on navigation, key items, and quest triggers.
  */
 
-window.GAME_MAP_DATA = {
+import type { GameMapData } from "../shared/types";
+
+export const ELDEN_RING_DATA: GameMapData = {
   meta: {
     id: "elden-ring",
     title: "Elden Ring",
