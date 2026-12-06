@@ -11,7 +11,7 @@ export const BLOODBORNE_DATA: GameMapData = {
     id: "bloodborne",
     title: "Bloodborne",
     subtitle: "Hunter's Progression Map · Base Game & The Old Hunters",
-    storageKey: "bloodborne_map_completed_v1",
+    storageKey: "soulsborne_guides_bloodborne_v1",
     levelPrefix: "BL",
     dlcBadgeLabel: "The Old Hunters DLC",
     progressLabel: "Slain / Cleared",

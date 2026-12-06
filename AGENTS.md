@@ -1,6 +1,6 @@
-# AGENTS.md — FromSoftware Progression Maps
+# AGENTS.md — Soulsborne Guides
 
-Guidance for AI coding agents working in this repository.
+Guidance for AI coding agents working in this repository (`https://github.com/lechip/soulsborne-guides`).
 
 ## Project Overview
 
@@ -30,8 +30,8 @@ Both guides are modeled after Fextralife's Game Progress Routes and share a sing
     - `drawer.ts` — Detail panel, dynamic metadata boxes (e.g., Weapon Upgrade & Scadutree Blessing), and mobile swipe-down dismissal.
     - `hud.ts` — Game switcher menu, filters, search, route order toggle, progress counter, and overlay popover.
     - `bootstrap.ts` — `initProgressionMap(data)` wiring all modules together.
-  - `bloodborne/` + `src/bloodborne/` — Bloodborne `index.html`, `css/theme.css`, `data.ts` (`storageKey: "bloodborne_map_completed_v1"` — do not rename so existing progress persists), and `main.ts`.
-  - `elden-ring/` + `src/elden-ring/` — Elden Ring `index.html`, `css/theme.css`, `data.ts` (`storageKey: "elden_ring_map_completed_v1"`), and `main.ts`.
+  - `bloodborne/` + `src/bloodborne/` — Bloodborne `index.html`, `css/theme.css`, `data.ts` (`storageKey: "soulsborne_guides_bloodborne_v1"`), and `main.ts`.
+  - `elden-ring/` + `src/elden-ring/` — Elden Ring `index.html`, `css/theme.css`, `data.ts` (`storageKey: "soulsborne_guides_elden_ring_v1"`), and `main.ts`.
 - **Future Map Overlay Readiness:** Preserve world-space coordinates in each game's `data.ts` and the `<g id="overlay-layer">` inside `#world-group`.
 
 ## Design & Content Guidelines

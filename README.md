@@ -1,6 +1,11 @@
-# FromSoftware Progression Maps — Bloodborne & Elden Ring
+# Soulsborne Guides — Bloodborne & Elden Ring
 
 Interactive, spoiler-light TypeScript + SVG progression maps for **Bloodborne** (+ *The Old Hunters*) and **Elden Ring** (+ *Shadow of the Erdtree*), modeled after the Fextralife Game Progress Routes.
+
+**Live Site (GitHub Pages):**
+- Hub: https://lechip.github.io/soulsborne-guides/
+- Bloodborne: https://lechip.github.io/soulsborne-guides/bloodborne/
+- Elden Ring: https://lechip.github.io/soulsborne-guides/elden-ring/
 
 ## Guides Included
 
@@ -48,14 +53,9 @@ npm run preview    # Preview the built production site locally
 
 ## Hosting on GitHub Pages (GitHub Actions)
 
-1. In your GitHub repository, go to **Settings → Pages**.
+1. In your GitHub repository (`https://github.com/lechip/soulsborne-guides`), go to **Settings → Pages**.
 2. Under **Build and deployment → Source**, select **GitHub Actions**.
 3. Push to `main` — `.github/workflows/deploy.yml` automatically typechecks, builds `dist/`, and publishes `/`, `/bloodborne/`, and `/elden-ring/`.
-
-If you rename the repository on GitHub (e.g. to `fromsoft-guides`), Vite's `base: "./"` handles relative paths automatically — just update your local remote:
-```bash
-git remote set-url origin https://github.com/lechip/<new-repo-name>.git
-```
 
 ## License
 

@@ -14,7 +14,7 @@ export const ELDEN_RING_DATA: GameMapData = {
     id: "elden-ring",
     title: "Elden Ring",
     subtitle: "Tarnished Progression Map · Lands Between & Shadow of the Erdtree",
-    storageKey: "elden_ring_map_completed_v1",
+    storageKey: "soulsborne_guides_elden_ring_v1",
     levelPrefix: "RL",
     dlcBadgeLabel: "Shadow of the Erdtree",
     progressLabel: "Felled / Cleared",

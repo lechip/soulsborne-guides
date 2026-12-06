@@ -7,13 +7,13 @@ interface HubProgressEntry {
 
 const HUB_GUIDES: HubProgressEntry[] = [
   {
-    storageKey: "bloodborne_map_completed_v1",
+    storageKey: "soulsborne_guides_bloodborne_v1",
     total: 25,
     labelId: "bb-progress-label",
     barId: "bb-progress-bar"
   },
   {
-    storageKey: "elden_ring_map_completed_v1",
+    storageKey: "soulsborne_guides_elden_ring_v1",
     total: 62,
     labelId: "er-progress-label",
     barId: "er-progress-bar"

@@ -5,7 +5,7 @@ import type { AppState, GameMapData, MapEdge, MapNode, MapStore } from "./types"
  */
 export function createStore(data: GameMapData): MapStore {
   const { meta } = data;
-  const storageKey = meta.storageKey || "progression_map_completed_v1";
+  const storageKey = meta.storageKey || "soulsborne_guides_completed_v1";
 
   const nodeById = new Map<string, MapNode>(data.nodes.map((n) => [n.id, n]));
   const outgoingMap = new Map<string, MapEdge[]>();
