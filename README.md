@@ -1,17 +1,40 @@
-# Soulsborne Guides — Bloodborne & Elden Ring
+<div align="center">
 
-Interactive, spoiler-light TypeScript + SVG progression maps for **Bloodborne** (+ *The Old Hunters*) and **Elden Ring** (+ *Shadow of the Erdtree*), modeled after the Fextralife Game Progress Routes.
+# Soulsborne Guides
 
-**Live Site (GitHub Pages):**
-- Hub: https://lechip.github.io/soulsborne-guides/
-- Bloodborne: https://lechip.github.io/soulsborne-guides/bloodborne/
-- Elden Ring: https://lechip.github.io/soulsborne-guides/elden-ring/
+**Interactive, spoiler-light progression maps for Bloodborne & Elden Ring**
 
-## Guides Included
+[![Live Site](https://img.shields.io/badge/Live_Site-soulsborne--guides-c9a24b?style=for-the-badge&logo=githubpages&logoColor=white)](https://lechip.github.io/soulsborne-guides/)
+[![Bloodborne](https://img.shields.io/badge/Bloodborne-Open_Map-a8121c?style=for-the-badge)](https://lechip.github.io/soulsborne-guides/bloodborne/)
+[![Elden Ring](https://img.shields.io/badge/Elden_Ring-Open_Map-b8882e?style=for-the-badge)](https://lechip.github.io/soulsborne-guides/elden-ring/)
 
-- **Progression Hub (`/`)**: Landing page with live `localStorage` completion counters for every guide.
-- **Bloodborne (`/bloodborne/`)**: 25 nodes · 30 numbered paths covering Central Yharnam through the Blood Moon finale and *The Old Hunters* DLC.
-- **Elden Ring (`/elden-ring/`)**: 62 expanded checkpoint nodes · 68 numbered paths covering Limgrave to the Ashen Capital, Ranni's Eternal Cities, Haligtree, Mohgwyn Palace, and *Shadow of the Erdtree* (with Rune Levels, Weapon Upgrade tiers, and Scadutree Blessing ranks).
+[![Deploy to GitHub Pages](https://github.com/lechip/soulsborne-guides/actions/workflows/deploy.yml/badge.svg)](https://github.com/lechip/soulsborne-guides/actions/workflows/deploy.yml)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-Multi--Page-646cff?logo=vite&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-38b86a.svg)](LICENSE)
+
+[**Explore the Live Site →**](https://lechip.github.io/soulsborne-guides/)
+
+</div>
+
+---
+
+## Live Guides
+
+| Guide | Coverage | Live Link |
+| :--- | :--- | :--- |
+| **Progression Hub** | Game selector with live `localStorage` completion progress | [lechip.github.io/soulsborne-guides](https://lechip.github.io/soulsborne-guides/) |
+| **Bloodborne** | Base Game + *The Old Hunters* DLC · **25 nodes · 30 paths** · Blood Levels | [/bloodborne/](https://lechip.github.io/soulsborne-guides/bloodborne/) |
+| **Elden Ring** | Lands Between + *Shadow of the Erdtree* DLC · **62 nodes · 68 paths** · Rune Levels, Weapon Upgrades & Scadutree Ranks | [/elden-ring/](https://lechip.github.io/soulsborne-guides/elden-ring/) |
+
+## Features
+
+- **Click-to-Navigate Branching Paths:** Select any boss or region node to illuminate all reachable next paths, dim unrelated branches, and inspect key items or triggers in the journal panel.
+- **Numbered Nodes, Paths & Route Order:** Every milestone and path is numbered; toggle **Route Order** to trace Fextralife's recommended progression sequence.
+- **Spoiler-Light Design:** Brief orientation notes, suggested levels/upgrades, and unlock triggers without story spoilers.
+- **Playthrough Checklist:** Mark nodes as completed; progress persists locally in `localStorage` per game (`soulsborne_guides_bloodborne_v1` and `soulsborne_guides_elden_ring_v1`).
+- **Mobile & Touch Ready:** 1-finger pan, 2-finger pinch-to-zoom, and a swipe-down bottom sheet journal on mobile screens.
+- **Future Map Overlay Support:** Built-in **Map Overlay** tool to align an image behind the logical SVG graph.
 
 ## Tech Stack & Project Structure
 
@@ -51,7 +74,7 @@ npm run build      # Typecheck & output production static site to dist/
 npm run preview    # Preview the built production site locally
 ```
 
-## Hosting on GitHub Pages (GitHub Actions)
+## Hosting on GitHub Pages
 
 1. In your GitHub repository (`https://github.com/lechip/soulsborne-guides`), go to **Settings → Pages**.
 2. Under **Build and deployment → Source**, select **GitHub Actions**.
