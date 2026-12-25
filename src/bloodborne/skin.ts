@@ -76,7 +76,6 @@ export const BLOODBORNE_SKIN: GameSkin = {
   scenery,
   marker,
   farTitleSize: 29,
-  listOpen: false,
   clearedMessage: (node) =>
-    hasBoss(node) ? (node.category === "dlc" ? "Nightmare Slain" : "Prey Slaughtered") : "Lamp Lit"
+    hasBoss(node) ? (node.expansion ? "Nightmare Slain" : "Prey Slaughtered") : "Lamp Lit"
 };

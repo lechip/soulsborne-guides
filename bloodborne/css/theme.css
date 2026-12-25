@@ -23,9 +23,6 @@
   --field-line: #8b8389;
   --focus: var(--lamp);
   --accent-text: var(--lamp);
-  --list-ground: rgba(16, 15, 20, 0.95);
-  --list-solid: #131218;
-  --list-hover: rgba(242, 183, 92, 0.1);
 
   /* Rag paper */
   --sheet: #c6c5ba;
@@ -44,13 +41,9 @@
   --path-casing: #0d0c11;
   --path-main: #ddd3c3;
   --path-optional: #a29daa;
-  --path-secret: #e0a3bd;
-  --path-dlc: #a5ddd1;
   --path-active: #ff4038;
   --path-walked: var(--lamp);
   --path-need: #ffe9dd;
-  --route-order: #f2b75c;
-  --route-order-ink: #f2b75c;
 
   /* Sections */
   --section-ink: #e9dfd0;
@@ -91,7 +84,7 @@
   background: linear-gradient(rgba(10, 14, 18, 0), rgba(10, 14, 18, 0.9));
 }
 
-.section.is-dlc {
+.section.is-expansion {
   --section-ink: #c4e6de;
   --section-soft: #97bdb6;
   --section-line: rgba(143, 202, 191, 0.28);

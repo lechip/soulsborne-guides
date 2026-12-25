@@ -18,11 +18,10 @@ export const ELDEN_RING_SKIN: GameSkin = {
   scenery: () => "",
   marker,
   farTitleSize: 26,
-  listOpen: true,
   clearedMessage: (node) =>
     !hasBoss(node)
       ? "Lost Grace Discovered"
-      : node.category === "optional"
+      : node.route === "optional"
         ? "Enemy Felled"
         : "Great Enemy Felled"
 };

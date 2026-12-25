@@ -1,12 +1,10 @@
-import type { FilterMode, MapStore } from "./types";
+import type { MapStore } from "./types";
 
 export interface HudOptions {
   store: MapStore;
-  onFilterChange: () => void;
+  onToggleOptional: (show: boolean) => void;
   onOpenMap: (id: string) => void;
   onSelectNode: (id: string, shouldPan: boolean) => void;
-  onOrderToggle: (visible: boolean) => void;
-  onOverlayChange: () => void;
   onEscape: () => void;
 }
 
@@ -14,6 +12,8 @@ export interface HudController {
   updateProgress: () => void;
   /** Marks the open sheet of the atlas. */
   updateMap: () => void;
+  /** Syncs the Optional routes toggle button with state. */
+  updateOptionalToggle: () => void;
   hideHint: () => void;
   /** Shows the game's own victory line for a moment. */
   announce: (message: string) => void;
@@ -27,11 +27,9 @@ function getRequiredEl<T extends HTMLElement>(id: string): T {
 
 export function createHud({
   store,
-  onFilterChange,
+  onToggleOptional,
   onOpenMap,
   onSelectNode,
-  onOrderToggle,
-  onOverlayChange,
   onEscape
 }: HudOptions): HudController {
   const { data, meta, state } = store;
@@ -40,23 +38,43 @@ export function createHud({
   const hintToast = document.getElementById("hint-toast");
   const searchInput = getRequiredEl<HTMLInputElement>("search-input");
   const searchResults = getRequiredEl<HTMLElement>("search-results");
-  const orderToggleBtn = getRequiredEl<HTMLButtonElement>("order-toggle-btn");
+  const routeControls = getRequiredEl<HTMLElement>("route-controls");
+  const routeLegend = document.getElementById("route-legend");
 
   const switcherBtn = document.getElementById("switcher-btn");
   const switcherMenu = document.getElementById("switcher-menu");
-
-  const overlayToggleBtn = getRequiredEl<HTMLButtonElement>("overlay-toggle-btn");
-  const overlayPopover = getRequiredEl<HTMLElement>("overlay-popover");
-  const overlayFileInput = getRequiredEl<HTMLInputElement>("overlay-file");
-  const overlayOpacityInput = getRequiredEl<HTMLInputElement>("overlay-opacity");
-  const overlayScaleInput = getRequiredEl<HTMLInputElement>("overlay-scale");
-  const overlayClearBtn = getRequiredEl<HTMLButtonElement>("overlay-clear");
 
   const nextBtn = getRequiredEl<HTMLButtonElement>("next-btn");
   const banner = getRequiredEl<HTMLElement>("cleared-banner");
   let bannerTimer = 0;
 
   const progressLabel = meta.progressLabel || "Cleared";
+
+  // Shared Optional routes toggle mounted once for all guides.
+  const optionalToggleBtn = document.createElement("button");
+  optionalToggleBtn.id = "optional-toggle-btn";
+  optionalToggleBtn.type = "button";
+  optionalToggleBtn.className = "route-toggle";
+  optionalToggleBtn.setAttribute("aria-pressed", String(state.showOptional));
+  optionalToggleBtn.textContent = "Optional routes";
+  routeControls.replaceChildren(optionalToggleBtn);
+
+  optionalToggleBtn.addEventListener("click", () => {
+    onToggleOptional(!state.showOptional);
+  });
+
+  // Shared two-style legend mounted once for all guides.
+  if (routeLegend) {
+    routeLegend.innerHTML = `
+      <span class="key key-main">Main route</span>
+      <span class="key key-optional">Optional</span>
+    `;
+  }
+
+  function updateOptionalToggle(): void {
+    optionalToggleBtn.classList.toggle("active", state.showOptional);
+    optionalToggleBtn.setAttribute("aria-pressed", String(state.showOptional));
+  }
 
   function updateProgress(): void {
     const total = data.nodes.length;
@@ -66,8 +84,10 @@ export function createHud({
     if (done > 0) hideHint();
 
     const next = store.nextStop();
+    const expansionName = state.activeRoute ? meta.expansions?.[state.activeRoute] : undefined;
+    const nextLabel = expansionName ? `Next in ${expansionName}` : "Next on the route";
     nextBtn.hidden = !next;
-    nextBtn.innerHTML = next ? `<small>Next on the route</small> <span>${next.title}</span>` : "";
+    nextBtn.innerHTML = next ? `<small>${nextLabel}</small> <span>${next.title}</span>` : "";
   }
 
   const mapTabs = document.getElementById("map-tabs");
@@ -129,7 +149,7 @@ export function createHud({
 
     searchResults.innerHTML = "";
     if (matches.length === 0) {
-      searchResults.innerHTML = `<div class="search-item"><span class="search-item-title" style="color:var(--text-ash)">No matching locations</span></div>`;
+      searchResults.innerHTML = `<div class="search-item"><span class="search-item-title" style="color:var(--sheet-soft)">No matching locations</span></div>`;
     } else {
       matches.slice(0, 10).forEach((n) => {
         const div = document.createElement("button");
@@ -158,77 +178,25 @@ export function createHud({
     });
   }
 
-  document.querySelectorAll<HTMLButtonElement>(".filter-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      const mode = btn.dataset.filter as FilterMode | undefined;
-      state.filter = mode ?? "all";
-      onFilterChange();
-    });
-  });
-
-  orderToggleBtn.addEventListener("click", () => {
-    state.showOrder = !state.showOrder;
-    orderToggleBtn.classList.toggle("active", state.showOrder);
-    document.body.classList.toggle("show-order", state.showOrder);
-    onOrderToggle(state.showOrder);
-  });
-
   searchInput.addEventListener("input", () => renderSearchResults(searchInput.value));
-
-  overlayToggleBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    overlayPopover.classList.toggle("open");
-  });
-
-  overlayFileInput.addEventListener("change", () => {
-    const file = overlayFileInput.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        state.overlay.url = reader.result;
-        onOverlayChange();
-      }
-    };
-    reader.readAsDataURL(file);
-  });
-
-  overlayOpacityInput.addEventListener("input", () => {
-    state.overlay.opacity = parseFloat(overlayOpacityInput.value);
-    onOverlayChange();
-  });
-
-  overlayScaleInput.addEventListener("input", () => {
-    state.overlay.scale = parseFloat(overlayScaleInput.value);
-    onOverlayChange();
-  });
-
-  overlayClearBtn.addEventListener("click", () => {
-    state.overlay.url = "";
-    overlayFileInput.value = "";
-    onOverlayChange();
-  });
 
   document.addEventListener("click", (e) => {
     const target = e.target as Element | null;
     if (!target?.closest(".search-wrap")) searchResults.classList.remove("open");
-    if (!target?.closest("#overlay-popover") && !target?.closest("#overlay-toggle-btn")) {
-      overlayPopover.classList.remove("open");
-    }
     if (switcherMenu && !target?.closest(".game-switcher")) {
       switcherMenu.classList.remove("open");
+      switcherBtn?.setAttribute("aria-expanded", "false");
     }
   });
 
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      overlayPopover.classList.remove("open");
+      searchResults.classList.remove("open");
       switcherMenu?.classList.remove("open");
+      switcherBtn?.setAttribute("aria-expanded", "false");
       onEscape();
     }
   });
 
-  return { updateProgress, updateMap, hideHint, announce };
+  return { updateProgress, updateMap, updateOptionalToggle, hideHint, announce };
 }

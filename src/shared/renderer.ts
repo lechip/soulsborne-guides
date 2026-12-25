@@ -25,9 +25,7 @@ export interface MapRenderer {
   renderSheet: () => void;
   /** Keeps lettering legible as the camera zooms. */
   setZoom: (scale: number, isFar: boolean) => void;
-  renderOverlayImage: () => void;
   updateVisualStates: () => void;
-  setOrderLineVisible: (visible: boolean) => void;
 }
 
 interface Point {
@@ -72,7 +70,7 @@ function n1(value: number): number {
 /** Radius of a stop's mark: the main route reads larger than side trips. */
 export function markRadius(node: MapNode): number {
   if (node.type === "hub" || node.type === "ending") return 36;
-  return node.category === "optional" ? 23 : 30;
+  return node.route === "optional" ? 23 : 30;
 }
 
 /**
@@ -126,8 +124,6 @@ export function createRenderer({ store, skin, onSelectNode, isDragging }: Render
   const isAtlas = Boolean(data.maps);
 
   const sceneryLayer = getRequiredEl<SVGGElement>("scenery-layer");
-  const overlayLayer = getRequiredEl<SVGGElement>("overlay-layer");
-  const recommendedLayer = getRequiredEl<SVGGElement>("recommended-layer");
   const edgeLayer = getRequiredEl<SVGGElement>("edge-layer");
   const nodeLayer = getRequiredEl<SVGGElement>("node-layer");
   const arrow = getRequiredEl<SVGMarkerElement>("arrow");
@@ -172,7 +168,7 @@ export function createRenderer({ store, skin, onSelectNode, isDragging }: Render
       const { at, isDoor } = position;
       const r = markRadius(node);
       const g = createSvgEl("g", {
-        class: `node-group cat-${node.category} type-${node.type}${isDoor ? " is-door" : ""}`,
+        class: `node-group route-${node.route} type-${node.type}${node.expansion ? " is-expansion" : ""}${isDoor ? " is-door" : ""}`,
         "data-node-id": node.id,
         tabindex: 0,
         role: "button",
@@ -192,10 +188,6 @@ export function createRenderer({ store, skin, onSelectNode, isDragging }: Render
       tick.appendChild(createSvgEl("circle", { r: 11 }));
       tick.appendChild(createSvgEl("path", { d: "M-5 .4-1.4 4 5.4-3.8" }));
       mark.appendChild(tick);
-
-      const order = createSvgEl("text", { x: n1(-r * 0.85 - 6), y: n1(-r * 0.7), class: "node-order" });
-      order.textContent = String(node.order);
-      mark.appendChild(order);
       g.appendChild(mark);
 
       const label = createSvgEl("g", { class: "node-label" });
@@ -207,10 +199,12 @@ export function createRenderer({ store, skin, onSelectNode, isDragging }: Render
 
       g.addEventListener("click", (ev) => {
         ev.stopPropagation();
+        if (!store.isNodeVisible(node)) return;
         if (!isDragging()) onSelectNode(node.id, isDoor || window.innerWidth <= 768);
       });
       g.addEventListener("keydown", (ev) => {
         if (ev.key !== "Enter" && ev.key !== " ") return;
+        if (!store.isNodeVisible(node)) return;
         ev.preventDefault();
         onSelectNode(node.id, true);
       });
@@ -228,7 +222,7 @@ export function createRenderer({ store, skin, onSelectNode, isDragging }: Render
       const [title, sub, level] = [".node-title", ".node-subtitle", ".node-level"].map(
         (s) => label.querySelector(s) as SVGTextElement
       );
-      const optional = node.category === "optional";
+      const optional = node.route === "optional";
       const width = isAtlas ? 250 : far ? 262 : 226;
       const titleSize = isAtlas ? (optional ? 23 : 26) : (far ? skin.farTitleSize : 23) * (optional ? 0.86 : 1);
       const subSize = isAtlas ? 19 : far ? 21 : 16;
@@ -288,8 +282,12 @@ export function createRenderer({ store, skin, onSelectNode, isDragging }: Render
     const selected = state.selectedId;
     const near = new Set<string>();
     if (selected) {
-      outgoingMap.get(selected)?.forEach((e) => near.add(e.to));
-      incomingMap.get(selected)?.forEach((e) => near.add(e.from));
+      outgoingMap.get(selected)?.forEach((e) => {
+        if (store.isEdgeVisible(e)) near.add(e.to);
+      });
+      incomingMap.get(selected)?.forEach((e) => {
+        if (store.isEdgeVisible(e)) near.add(e.from);
+      });
     }
     const upNext = store.nextStop()?.id;
     const rank = ({ node, isDoor }: Stop): number =>
@@ -297,12 +295,14 @@ export function createRenderer({ store, skin, onSelectNode, isDragging }: Render
       : near.has(node.id) ? 1
       : node.id === upNext ? 2
       : isDoor ? 6
+      : node.route === "optional" ? 5
       : node.type === "hub" || node.type === "ending" ? 3
-      : node.category === "optional" ? 5
       : 4;
 
+    const visibleStops = [...stops.values()].filter((stop) => store.isNodeVisible(stop.node));
+
     // Placement works in label units, so positions are brought to the same measure.
-    const items: PlacementItem[] = [...stops.values()]
+    const items: PlacementItem[] = visibleStops
       .sort((a, b) => rank(a) - rank(b))
       .map((stop) => ({
         id: stop.node.id,
@@ -316,13 +316,13 @@ export function createRenderer({ store, skin, onSelectNode, isDragging }: Render
       }));
     const { labels, taken } = placeLabels(items);
 
-    stops.forEach((stop) => {
+    visibleStops.forEach((stop) => {
       stop.el.setAttribute("transform", `translate(${stop.at.x} ${stop.at.y}) scale(${u})`);
       stop.mark.setAttribute("transform", `scale(${n1(share * (stop.isDoor ? 0.72 : 1) * 100) / 100})`);
       setLabel(stop, labels.get(stop.node.id));
     });
 
-    // Region names go wherever the stops leave room.
+    // Region names go wherever the visible stops leave room.
     regionEls.forEach((el) => {
       const x = Number(el.dataset.x) / u;
       const y = Number(el.dataset.y) / u;
@@ -411,21 +411,20 @@ export function createRenderer({ store, skin, onSelectNode, isDragging }: Render
         throw new Error(`Edge ${edge.id} references unknown node (${edge.from} -> ${edge.to})`);
       }
       if (!from || !to || (from.isDoor && to.isDoor)) return;
-      const g = createSvgEl("g", { class: `edge-group type-${edge.type}`, "data-edge-id": edge.id });
+      const g = createSvgEl("g", { class: `edge-group route-${edge.route}`, "data-edge-id": edge.id });
       g.appendChild(createSvgEl("path", { class: "edge-casing" }));
       g.appendChild(createSvgEl("path", { class: "edge-path", "marker-end": "url(#arrow)" }));
       g.appendChild(createSvgEl("path", { class: "edge-hit" }));
 
       const tag = createSvgEl("g", { class: "edge-tag" });
-      const code = createSvgEl("text", { y: 5, class: "edge-code" });
-      code.textContent = edge.id;
       // What the path needs, shown while the stop it leaves from is selected.
       const need = createSvgEl("text", { class: "edge-need" });
-      tag.append(code, need);
+      tag.append(need);
       g.appendChild(tag);
 
       g.addEventListener("click", (ev) => {
         ev.stopPropagation();
+        if (!store.isEdgeVisible(edge)) return;
         if (!isDragging()) onSelectNode(edge.to, true);
       });
       edgeLayer.appendChild(g);
@@ -459,18 +458,6 @@ export function createRenderer({ store, skin, onSelectNode, isDragging }: Render
     });
   }
 
-  function renderRecommendedOrderLine(): void {
-    recommendedLayer.innerHTML = "";
-    const points = [...stops.values()]
-      .filter((s) => !s.isDoor)
-      .sort((a, b) => a.node.order - b.node.order)
-      .map(({ at }) => `${at.x},${at.y}`)
-      .join(" ");
-    const poly = createSvgEl("polyline", { points, class: "recommended-line", id: "recommended-polyline" });
-    poly.style.display = state.showOrder ? "block" : "none";
-    recommendedLayer.appendChild(poly);
-  }
-
   /* ---------- Background ---------- */
 
   /** Section headings of a drawn map: name, what it is, and the levels it asks for. */
@@ -479,7 +466,7 @@ export function createRenderer({ store, skin, onSelectNode, isDragging }: Render
       .map(({ phase, name, note, levels, stops: list }) => {
         if (phase.x === undefined || phase.y === undefined) return "";
         const { x, y, height = 0 } = phase;
-        return `<g class="section${phase.isDlc ? " is-dlc" : ""}" transform="translate(${x} ${y})">
+        return `<g class="section${phase.expansion ? " is-expansion" : ""}" transform="translate(${x} ${y})">
           <path class="section-rule" d="M0-40V${height}"/>
           <text class="section-name" x="22" y="0">${name}<tspan class="section-note" dx="18">${list.length} stops, ${levels}</tspan></text>
           <text class="section-note" x="24" y="34">${note}</text>
@@ -500,29 +487,12 @@ export function createRenderer({ store, skin, onSelectNode, isDragging }: Render
     });
   }
 
-  function renderOverlayImage(): void {
-    overlayLayer.innerHTML = "";
-    if (!state.overlay.url) return;
-    const { x, y, width, height } = plate()?.bounds ?? { ...data.overlayConfig, ...data.worldBounds };
-    overlayLayer.appendChild(
-      createSvgEl("image", {
-        href: state.overlay.url,
-        x,
-        y,
-        width: width * state.overlay.scale,
-        height: height * state.overlay.scale,
-        opacity: state.overlay.opacity,
-        preserveAspectRatio: "xMidYMid meet"
-      })
-    );
-  }
-
   /* ---------- State ---------- */
 
   function updateVisualStates(): void {
     const selected = state.selectedId;
-    const outgoing = selected ? outgoingMap.get(selected) ?? [] : [];
-    const incoming = selected ? incomingMap.get(selected) ?? [] : [];
+    const outgoing = selected ? (outgoingMap.get(selected) ?? []).filter((e) => store.isEdgeVisible(e)) : [];
+    const incoming = selected ? (incomingMap.get(selected) ?? []).filter((e) => store.isEdgeVisible(e)) : [];
     const outgoingIds = new Set(outgoing.map((e) => e.id));
     const incomingIds = new Set(incoming.map((e) => e.id));
     const nextIds = new Set(outgoing.map((e) => e.to));
@@ -530,39 +500,42 @@ export function createRenderer({ store, skin, onSelectNode, isDragging }: Render
     const upNext = store.nextStop()?.id;
 
     stops.forEach(({ node, el }) => {
-      const matchesFilter = state.filter === "all" || node.category === state.filter;
+      const visible = store.isNodeVisible(node);
       const related = node.id === selected || nextIds.has(node.id) || prevIds.has(node.id);
+      el.classList.toggle("is-hidden-route", !visible);
+      if (visible) {
+        el.setAttribute("tabindex", "0");
+        el.removeAttribute("aria-hidden");
+      } else {
+        el.removeAttribute("tabindex");
+        el.setAttribute("aria-hidden", "true");
+      }
       el.classList.toggle("is-completed", state.completed.has(node.id));
-      el.classList.toggle("is-selected", node.id === selected);
-      el.classList.toggle("is-next-target", nextIds.has(node.id));
-      el.classList.toggle("is-up-next", node.id === upNext);
-      el.classList.toggle("is-dimmed", !matchesFilter || (selected !== null && !related));
+      el.classList.toggle("is-selected", visible && node.id === selected);
+      el.classList.toggle("is-next-target", visible && nextIds.has(node.id));
+      el.classList.toggle("is-up-next", visible && node.id === upNext);
+      el.classList.toggle("is-dimmed", visible && selected !== null && !related);
     });
 
     data.edges.forEach((edge) => {
       const el = edgeEls.get(edge.id);
       if (!el) return;
-      const isOut = outgoingIds.has(edge.id);
-      const isIn = incomingIds.has(edge.id);
-      const visible =
-        state.filter === "all" ||
-        nodeById.get(edge.from)?.category === state.filter ||
-        nodeById.get(edge.to)?.category === state.filter;
+      const visible = store.isEdgeVisible(edge);
+      const isOut = visible && outgoingIds.has(edge.id);
+      const isIn = visible && incomingIds.has(edge.id);
+      el.classList.toggle("is-hidden-route", !visible);
       el.classList.toggle("is-outgoing", isOut);
       el.classList.toggle("is-incoming", isIn);
       el.classList.toggle("is-walked", state.completed.has(edge.from) && state.completed.has(edge.to));
-      el.classList.toggle("is-dimmed", !visible || (selected !== null && !isOut && !isIn));
+      el.classList.toggle("is-dimmed", visible && selected !== null && !isOut && !isIn);
     });
-    // What is selected decides which names come first.
+    // Visibility and selection decide which names come first.
     if (isAtlas) layoutAtlas();
   }
 
-  function setOrderLineVisible(visible: boolean): void {
-    const poly = document.getElementById("recommended-polyline");
-    if (poly) poly.style.display = visible ? "block" : "none";
-  }
-
   function layout(): void {
+    // Unhide temporarily in the same frame so SVG text measurement stays accurate for hidden stops.
+    stops.forEach(({ el }) => el.classList.remove("is-hidden-route"));
     writeLabels();
     if (!isAtlas) layoutDrawn();
     renderEdges();
@@ -573,9 +546,7 @@ export function createRenderer({ store, skin, onSelectNode, isDragging }: Render
     document.body.dataset.map = state.mapId;
     renderBackground();
     renderNodes();
-    renderRecommendedOrderLine();
     layout();
-    renderOverlayImage();
   }
 
   function setZoom(scale: number, isFar: boolean): void {
@@ -602,5 +573,5 @@ export function createRenderer({ store, skin, onSelectNode, isDragging }: Render
     });
   }
 
-  return { renderAll, renderSheet, setZoom, renderOverlayImage, updateVisualStates, setOrderLineVisible };
+  return { renderAll, renderSheet, setZoom, updateVisualStates };
 }

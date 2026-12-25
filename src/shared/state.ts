@@ -21,21 +21,28 @@ export function createStore(data: GameMapData): MapStore {
     incomingMap.get(e.to)?.push(e);
   });
 
+  const optionalOnlySheets = new Set<string>();
+  data.maps?.forEach((plate) => {
+    const sheetNodes = data.nodes.filter((n) => n.map === plate.id);
+    if (sheetNodes.length > 0 && sheetNodes.every((n) => n.route === "optional")) {
+      optionalOnlySheets.add(plate.id);
+    }
+  });
+
+  const orderedMainNodes = [...data.nodes]
+    .filter((n) => n.route === "main")
+    .sort((a, b) => a.order - b.order);
+
   const state: AppState = {
     selectedId: null,
     mapId: data.maps?.[0]?.id ?? "",
-    filter: "all",
-    showOrder: false,
+    showOptional: false,
+    activeRoute: null,
     completed: new Set<string>(),
     camera: {
       tx: 0,
       ty: 0,
       scale: 0.72
-    },
-    overlay: {
-      url: data.overlayConfig.imageUrl || "",
-      opacity: data.overlayConfig.opacity || 0.35,
-      scale: data.overlayConfig.scale || 1
     }
   };
 
@@ -74,10 +81,27 @@ export function createStore(data: GameMapData): MapStore {
     return state.completed.has(nodeId);
   }
 
-  function nextStop(): MapNode | undefined {
-    return [...data.nodes]
-      .sort((a, b) => a.order - b.order)
-      .find((n) => !state.completed.has(n.id));
+  function isSheetOptionalOnly(mapId: string): boolean {
+    return optionalOnlySheets.has(mapId);
+  }
+
+  function showsOptionalOnSheet(mapId = state.mapId): boolean {
+    return state.showOptional || optionalOnlySheets.has(mapId);
+  }
+
+  function isNodeVisible(node: MapNode, mapId = state.mapId): boolean {
+    return node.route === "main" || showsOptionalOnSheet(mapId);
+  }
+
+  function isEdgeVisible(edge: MapEdge, mapId = state.mapId): boolean {
+    if (edge.route === "optional" && !showsOptionalOnSheet(mapId)) return false;
+    const from = nodeById.get(edge.from);
+    const to = nodeById.get(edge.to);
+    return Boolean(from && to && isNodeVisible(from, mapId) && isNodeVisible(to, mapId));
+  }
+
+  function nextStop(route: string | null = state.activeRoute): MapNode | undefined {
+    return orderedMainNodes.find((n) => (n.expansion ?? null) === route && !state.completed.has(n.id));
   }
 
   return {
@@ -90,6 +114,10 @@ export function createStore(data: GameMapData): MapStore {
     loadProgress,
     saveProgress,
     toggleCompleted,
+    isSheetOptionalOnly,
+    showsOptionalOnSheet,
+    isNodeVisible,
+    isEdgeVisible,
     nextStop
   };
 }

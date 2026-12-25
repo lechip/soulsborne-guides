@@ -49,6 +49,13 @@
   stroke-linecap: round;
 }
 
+/* Hidden optional routes */
+.node-group.is-hidden-route,
+.edge-group.is-hidden-route {
+  display: none;
+  pointer-events: none;
+}
+
 /* Paths */
 .edge-group {
   cursor: pointer;
@@ -56,9 +63,7 @@
   transition: opacity 0.25s ease;
 }
 
-.edge-group.type-optional { color: var(--path-optional); }
-.edge-group.type-secret { color: var(--path-secret); }
-.edge-group.type-dlc { color: var(--path-dlc); }
+.edge-group.route-optional { color: var(--path-optional); }
 .edge-group.is-walked { color: var(--path-walked); }
 
 .edge-group path {
@@ -82,9 +87,7 @@
   fill: context-stroke;
 }
 
-.type-optional .edge-path { stroke-dasharray: 10 8; }
-.type-secret .edge-path { stroke-dasharray: 1 9; stroke-width: 4.4; }
-.type-dlc .edge-path { stroke-dasharray: 18 7; }
+.route-optional .edge-path { stroke-dasharray: 10 8; }
 .is-walked .edge-path { stroke-dasharray: none; }
 
 .edge-hit {
@@ -113,17 +116,13 @@
 }
 
 .is-atlas .edge-casing,
-.is-atlas .edge-path,
-.is-atlas .recommended-line { vector-effect: non-scaling-stroke; }
+.is-atlas .edge-path { vector-effect: non-scaling-stroke; }
 .is-atlas .edge-casing { stroke-width: 6; opacity: 0.55; }
 .is-atlas .edge-path { stroke-width: 2.4; }
-.is-atlas .type-secret .edge-path { stroke-width: 3; stroke-dasharray: 1 7; }
 .is-atlas .is-outgoing .edge-casing { stroke-width: 9; }
 .is-atlas .is-outgoing .edge-path { stroke-width: 4; }
 .is-atlas .edge-hit { stroke-width: 60; }
-.is-atlas .edge-code { font-size: 18px; }
 
-.edge-code,
 .edge-need {
   font-family: var(--font-body);
   text-anchor: middle;
@@ -131,15 +130,7 @@
   stroke: var(--path-casing);
   stroke-width: 5px;
   stroke-linejoin: round;
-}
-
-.edge-code {
-  font-size: 13px;
-  fill: currentColor;
-}
-
-/* Hidden, not removed: the text has to stay measurable. */
-.edge-need {
+  /* Hidden, not removed: the text has to stay measurable. */
   visibility: hidden;
   pointer-events: none;
   font-weight: 500;
@@ -147,18 +138,7 @@
 }
 
 .is-outgoing .edge-need { visibility: visible; }
-.is-outgoing .edge-code,
-.is-short .edge-code,
 .is-atlas .is-short .edge-need { display: none; }
-
-.recommended-line {
-  fill: none;
-  stroke: var(--route-order);
-  stroke-width: 3;
-  stroke-dasharray: 2 9;
-  stroke-linecap: round;
-  pointer-events: none;
-}
 
 /* Stops */
 .node-group {
@@ -205,7 +185,7 @@
 
 .node-level { fill: var(--name-code); }
 
-.cat-optional .node-title {
+.route-optional .node-title {
   fill: var(--name-optional, var(--name-ink));
 }
 
@@ -230,8 +210,8 @@
 .m-ink { fill: var(--plate-ink); }
 .m-flame { fill: var(--plate-flame, var(--plate-ink)); }
 
-.cat-optional { --plate: var(--plate-optional); --plate-rim: var(--rim-optional); --plate-ink: var(--ink-optional); }
-.cat-dlc { --plate: var(--plate-dlc); --plate-rim: var(--rim-dlc); --plate-ink: var(--ink-dlc); }
+.is-expansion { --plate: var(--plate-dlc); --plate-rim: var(--rim-dlc); --plate-ink: var(--ink-dlc); }
+.route-optional { --plate: var(--plate-optional); --plate-rim: var(--rim-optional); --plate-ink: var(--ink-optional); }
 
 .node-group:hover .node-halo,
 .node-group:focus-visible .node-halo,
@@ -267,21 +247,11 @@
 .node-tick circle { fill: var(--tick); stroke: var(--rim-done); stroke-width: 2; }
 .node-tick path { fill: none; stroke: var(--tick-mark); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
-.node-order { display: none; }
-.show-order .node-order {
-  display: inline;
-  font: 600 20px var(--font-body);
-  text-anchor: end;
-  fill: var(--route-order-ink);
-  stroke-width: 6px;
-}
-
 .node-group.is-dimmed { opacity: 0.3; }
 .edge-group.is-dimmed { opacity: 0.12; }
 
-/* Drawn maps, zoomed out: heavier paths; codes grow with the lettering. */
+/* Drawn maps, zoomed out: heavier paths and stronger halos. */
 .is-far .edge-path { stroke-width: 5; }
-.is-far .edge-code { font-size: 20px; stroke-width: 7px; }
 .is-far .node-title,
 .is-far .node-subtitle,
 .is-far .node-level { stroke-width: 7px; }

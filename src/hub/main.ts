@@ -9,13 +9,17 @@ function showStatus(data: GameMapData, elementId: string): void {
   if (!el) return;
   const store = createStore(data);
   store.loadProgress();
+  const total = data.nodes.length;
   const done = store.state.completed.size;
   const next = store.nextStop();
-  el.textContent = !next
-    ? "Every stop cleared"
-    : done === 0
-      ? `Begin at ${next.title}`
-      : `${done} cleared. Next: ${next.title}`;
+  el.textContent =
+    done === total
+      ? "Every stop cleared"
+      : !next
+        ? `${done} of ${total} cleared · Main route complete`
+        : done === 0
+          ? `Begin at ${next.title}`
+          : `${done} cleared. Next: ${next.title}`;
 }
 
 function draw(elementId: string, art: string): void {

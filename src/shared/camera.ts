@@ -57,12 +57,6 @@ export function createCamera({ store, onBackgroundClick, onMove }: CameraOptions
     return data.maps?.find((p) => p.id === state.mapId)?.bounds ?? { x: 0, y: 0, ...data.worldBounds };
   }
 
-  /** Space the route list takes from the left of the map. */
-  function listWidth(): number {
-    const list = document.getElementById("route-list");
-    return viewport.clientWidth > 960 && list?.classList.contains("open") ? list.offsetWidth : 0;
-  }
-
   function getMinScale(): number {
     const vw = viewport.clientWidth || 1000;
     const vh = viewport.clientHeight || 700;
@@ -97,14 +91,11 @@ export function createCamera({ store, onBackgroundClick, onMove }: CameraOptions
     const top = isMobile ? (isAtlas ? 190 : 120) : 88;
     const bottom = isMobile ? 100 : 96;
     const { x, y, width, height } = bounds();
-    const left = listWidth();
 
-    // Beside the list a drawn map keeps its size and runs off to the right, still legible.
-    const beside = !isAtlas && left > 0;
-    const scaleX = (vw - (beside ? 0 : left) - padX * 2) / width;
+    const scaleX = (vw - padX * 2) / width;
     const scaleY = (vh - top - bottom) / height;
     cam.scale = Math.max(getMinScale(), Math.min(1.0, Math.min(scaleX, scaleY)));
-    cam.tx = beside ? left : left + (vw - left - width * cam.scale) / 2 - x * cam.scale;
+    cam.tx = (vw - width * cam.scale) / 2 - x * cam.scale;
     cam.ty = top + (vh - top - bottom - height * cam.scale) / 2 - y * cam.scale;
     applyTransform();
   }
@@ -114,7 +105,7 @@ export function createCamera({ store, onBackgroundClick, onMove }: CameraOptions
       cam.scale = isAtlas ? OPENING_SCALE : 0.5;
       // Drawn maps read left to right, so what comes next needs the room.
       const across = isAtlas ? 0.5 : 0.26;
-      cam.tx = listWidth() + (viewport.clientWidth - listWidth()) * across - startNode.x * cam.scale;
+      cam.tx = viewport.clientWidth * across - startNode.x * cam.scale;
       cam.ty = viewport.clientHeight / 2 - startNode.y * cam.scale + 20;
       applyTransform();
     } else {
@@ -137,7 +128,7 @@ export function createCamera({ store, onBackgroundClick, onMove }: CameraOptions
     } else {
       const drawerOffset = drawer.classList.contains("open") && vw > 900 ? -190 : 0;
       cam.scale = isAtlas ? Math.min(Math.max(cam.scale, 0.28), 0.6) : Math.min(Math.max(cam.scale, 0.85), 1.15);
-      cam.tx = (vw + listWidth()) / 2 + drawerOffset - node.x * cam.scale;
+      cam.tx = vw / 2 + drawerOffset - node.x * cam.scale;
       cam.ty = vh / 2 - node.y * cam.scale;
     }
     applyTransform();
@@ -148,7 +139,7 @@ export function createCamera({ store, onBackgroundClick, onMove }: CameraOptions
     const y = node.y * cam.scale + cam.ty;
     const right = viewport.clientWidth - (viewport.clientWidth > 768 ? drawer.offsetWidth + 28 : 0);
     const room = 150;
-    if (x < listWidth() + room || x > right - room || y < 120 || y > viewport.clientHeight - 130) {
+    if (x < room || x > right - room || y < 120 || y > viewport.clientHeight - 130) {
       centerOnNode(node);
     }
   }

@@ -42,7 +42,6 @@ export function createDrawer({
   const nextPathsList = getRequiredEl<HTMLElement>("next-paths-list");
   const prevPathsList = getRequiredEl<HTMLElement>("prev-paths-list");
 
-  const dlcLabel = meta.dlcBadgeLabel || "DLC";
   const levelPrefix = meta.levelPrefix || "Lv";
   const startNote = meta.startEmptyNote || "Starting point of the journey.";
   const endNote = meta.endEmptyNote || "End of this branch. Return to another hub to continue.";
@@ -59,12 +58,14 @@ export function createDrawer({
       if (!linkedNode) return;
 
       const btn = document.createElement("button");
-      btn.className = `path-card ${isIncoming ? "is-incoming " : ""}type-${edge.type}`;
+      btn.type = "button";
+      btn.className = `path-card ${isIncoming ? "is-incoming " : ""}route-${edge.route}`;
+      const routeNote = edge.route === "optional" ? `<span class="path-route">Optional</span>` : "";
       btn.innerHTML = `
         <div class="path-card-main">
           <div class="path-card-top">
             <span class="path-target-name">${linkedNode.title}</span>
-            <span class="path-code">${edge.id}</span>
+            ${routeNote}
           </div>
           <div class="path-req">${edge.label}</div>
         </div>
@@ -110,18 +111,15 @@ export function createDrawer({
   }
 
   function render(node: MapNode): void {
-    drawerHeader.classList.toggle("is-dlc", node.category === "dlc");
+    drawerHeader.classList.toggle("is-expansion", Boolean(node.expansion));
 
-    const catLabel =
-      node.category === "main"
-        ? "Main Route"
-        : node.category === "dlc"
-          ? dlcLabel
-          : "Optional";
+    const routeLabel = node.route === "main" ? "Main route" : "Optional route";
+    const expansionLabel = node.expansion ? meta.expansions?.[node.expansion] : undefined;
+    const metaText = expansionLabel ? `${routeLabel} · ${expansionLabel}` : routeLabel;
 
     drawerMeta.innerHTML = `
       <span class="stop-code">${node.code}</span>
-      <span>${catLabel}, step ${node.order} of ${store.data.nodes.length}</span>
+      <span>${metaText}</span>
     `;
 
     drawerTitle.textContent = node.title;

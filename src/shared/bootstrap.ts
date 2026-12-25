@@ -1,7 +1,6 @@
 import { createCamera } from "./camera";
 import { createDrawer } from "./drawer";
 import { createHud } from "./hud";
-import { createLedger } from "./ledger";
 import { createPlateLayer } from "./plates";
 import { createRenderer } from "./renderer";
 import { createStore } from "./state";
@@ -44,46 +43,38 @@ export function initProgressionMap(data: GameMapData, skin: GameSkin): void {
 
   const hud = createHud({
     store,
-    onFilterChange: handleFilterChange,
+    onToggleOptional: handleOptionalToggle,
     onOpenMap: (id) => {
       clearSelection();
-      openMap(id);
-      camera.fitToScreen();
+      if (openMap(id)) camera.fitToScreen();
     },
     onSelectNode: selectNode,
-    onOrderToggle: (visible) => renderer.setOrderLineVisible(visible),
-    onOverlayChange: () => renderer.renderOverlayImage(),
     onEscape: clearSelection
-  });
-
-  let ready = false;
-  const ledger = createLedger({
-    store,
-    startOpen: skin.listOpen,
-    onSelectNode: selectNode,
-    onToggle: () => {
-      if (ready && !state.selectedId) camera.fitToScreen();
-    }
   });
 
   /** Turns to another sheet of the atlas. Returns whether anything changed. */
   function openMap(id: string | undefined): boolean {
     if (!id || id === state.mapId) return false;
+    const plate = data.maps?.find((p) => p.id === id);
     state.mapId = id;
+    state.activeRoute = plate?.expansion ?? null;
     plates.show(id);
     renderer.renderSheet();
     hud.updateMap();
+    hud.updateProgress();
     return true;
   }
 
-  /** A filter that leaves the open sheet empty turns to one that has such stops. */
-  function handleFilterChange(): void {
-    const matches = data.nodes.filter((n) => state.filter === "all" || n.category === state.filter);
-    if (data.maps && !matches.some((n) => n.map === state.mapId)) {
-      clearSelection();
-      openMap(matches[0]?.map);
-      camera.fitToScreen();
+  function handleOptionalToggle(show: boolean): void {
+    state.showOptional = show;
+    if (!show && state.selectedId) {
+      const selected = nodeById.get(state.selectedId);
+      if (selected && !store.isNodeVisible(selected)) {
+        state.selectedId = null;
+        drawer.close();
+      }
     }
+    hud.updateOptionalToggle();
     renderer.updateVisualStates();
   }
 
@@ -91,11 +82,18 @@ export function initProgressionMap(data: GameMapData, skin: GameSkin): void {
     const node = nodeById.get(id);
     if (!node) return;
 
+    const turned = openMap(node.map);
+    state.activeRoute = node.expansion ?? null;
+
+    if (!store.isNodeVisible(node)) {
+      state.showOptional = true;
+      hud.updateOptionalToggle();
+    }
+
     state.selectedId = id;
     hud.hideHint();
-    const turned = openMap(node.map);
+    hud.updateProgress();
     renderer.updateVisualStates();
-    ledger.update();
     drawer.open(node);
 
     if (shouldPan || turned) {
@@ -109,7 +107,6 @@ export function initProgressionMap(data: GameMapData, skin: GameSkin): void {
     state.selectedId = null;
     drawer.close();
     renderer.updateVisualStates();
-    ledger.update();
   }
 
   function handleToggleComplete(): void {
@@ -117,21 +114,20 @@ export function initProgressionMap(data: GameMapData, skin: GameSkin): void {
     const cleared = store.toggleCompleted(state.selectedId);
     hud.updateProgress();
     renderer.updateVisualStates();
-    ledger.update();
     const current = nodeById.get(state.selectedId);
     if (!current) return;
     drawer.render(current);
     if (cleared) hud.announce(skin.clearedMessage(current));
   }
 
-  const initialNode = store.nextStop() ?? nodeById.get(meta.initialMobileFocusId) ?? data.nodes[0];
+  state.activeRoute = null;
+  const initialNode = store.nextStop(null) ?? nodeById.get(meta.initialMobileFocusId) ?? data.nodes[0];
   if (initialNode.map) state.mapId = initialNode.map;
   plates.show(state.mapId);
   renderer.renderAll();
   hud.updateProgress();
   hud.updateMap();
-  ledger.update();
+  hud.updateOptionalToggle();
 
   camera.focusInitialView(initialNode);
-  ready = true;
 }

@@ -22,9 +22,6 @@
   --field-line: #8fb3a2;
   --focus: #fff3cb;
   --accent-text: var(--grace);
-  --list-ground: linear-gradient(90deg, rgba(20, 38, 35, 0.95) 88%, rgba(20, 38, 35, 0.86));
-  --list-solid: #1a322f;
-  --list-hover: rgba(255, 217, 120, 0.13);
 
   /* Vellum */
   --sheet: #e6d8ad;
@@ -43,13 +40,9 @@
   --path-casing: #1b2a22;
   --path-main: #ffe08a;
   --path-optional: #f1ead2;
-  --path-secret: #b9d6ff;
-  --path-dlc: #e9cdf0;
   --path-active: #fff6d6;
   --path-walked: #ffc93c;
   --path-need: #fff6d6;
-  --route-order: #ffd978;
-  --route-order-ink: #ffd978;
 
   /* Stops */
   --name-ink: #fdf5de;

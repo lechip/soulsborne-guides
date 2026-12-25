@@ -1,29 +1,17 @@
 /* Tablet and phone layout. */
 
-@media (max-width: 1240px) {
-  .legend { display: none; }
-}
-
 @media (max-width: 960px) {
   .hud-header { flex-direction: column; }
   .map-switch { top: calc(126px + env(safe-area-inset-top, 0px)); }
+}
 
-  /* The list covers the map here, and closes when a stop is chosen. */
-  .route-list,
-  .is-atlas .route-list {
-    z-index: 45;
-    inset: 0;
-    width: 100%;
-    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px env(safe-area-inset-bottom, 0px);
-    background: var(--list-solid);
-  }
-
-  .list-open .hint-toast { left: 28px; }
+@media (max-width: 860px) {
+  .legend { display: none; }
 }
 
 @media (max-width: 768px) {
   .hud-header {
-    gap: 6px;
+    gap: 8px;
     padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 28px;
   }
 
@@ -37,18 +25,18 @@
   .switcher-btn { min-height: 40px; }
   .switcher-menu { left: auto; right: 0; }
 
-  .hud-controls { gap: 14px; justify-content: space-between; }
-  .filter-group { gap: 14px; }
+  .hud-controls { gap: 10px; justify-content: space-between; }
+  .route-toggle { padding: 0 10px; gap: 7px; font-size: 15px; }
+  .route-toggle::before { width: 14px; }
   .search-wrap { flex: 1; min-width: 0; }
   .search-input { width: 100%; font-size: 16px; } /* 16px stops iOS zooming in on focus */
   .search-results { width: calc(100vw - 32px); max-height: 45vh; }
 
-  .map-switch { left: 16px; right: 16px; top: calc(112px + env(safe-area-inset-top, 0px)); }
+  .map-switch { left: 16px; right: 16px; top: calc(114px + env(safe-area-inset-top, 0px)); }
   .map-tab { flex: 1 1 auto; padding: 0 4px; font-size: 16px; }
   .map-note { font-size: 15px; }
 
-  .hint-toast,
-  .list-open .hint-toast { left: 16px; right: 16px; bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+  .hint-toast { left: 16px; right: 16px; bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
 
   .bottom-bar {
     gap: 8px;
@@ -58,17 +46,12 @@
   }
 
   .drawer-open .bottom-bar { opacity: 0; visibility: hidden; }
-  .map-tools { display: none; }
-  /* Fingers pinch, so the zoom steps give their room to the two buttons that matter. */
+  /* Fingers pinch, so the zoom steps give their room to the controls that matter. */
   #zoom-in,
   #zoom-out { display: none; }
-  .bottom-bar .hud-btn,
-  .zoom-btn { padding: 0 6px; }
+  .zoom-btn { padding: 0 10px; min-width: 44px; min-height: 44px; }
   .next-btn { flex: 1 1 auto; min-width: 0; padding: 8px 14px 10px; }
   .next-btn span { font-size: 18px; }
-  .zoom-btn { min-width: 44px; min-height: 44px; }
-
-  .overlay-popover { left: 16px; right: 16px; width: auto; }
 
   /* Bottom sheet */
   .detail-drawer {

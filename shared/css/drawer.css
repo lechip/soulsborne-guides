@@ -159,9 +159,10 @@
   font-weight: 600;
 }
 
-.path-code {
+.path-route {
   color: var(--sheet-soft);
   font-size: 15px;
+  white-space: nowrap;
 }
 
 .path-req,
