@@ -1,132 +1,123 @@
-/* =========================================================
-   Elden Ring Theme — Erdtree Gold & Night Obsidian
-   Palette: Deep Lands Between Obsidian, Luminous Grace Gold,
-   Destined Death / Messmer Flame Active Paths, Ranni Frost-Blue
-   Secrets & Veiled Shadow-Realm Bronze-Violet for DLC
-   ========================================================= */
+/* Elden Ring: the game's own maps under inscriptional capitals. Gold is kept for grace:
+   the way forward and what is done. */
 
 :root {
-  --bg-void: #080a0b;
-  --bg-deep: #0e1113;
-  --bg-panel: rgba(13, 16, 18, 0.96);
-  --bg-card: #121618;
-  --bg-card-hover: #1a2023;
+  --ground: #3c4a47;
+  --font-display: "Marcellus SC", "Marcellus", "Trajan Pro", Georgia, serif;
+  --font-body: "Alegreya", Georgia, serif;
+  --display-weight: 400;
+  --brand-size: 38px;
+  --brand-size-small: 27px;
+  --drawer-title-size: 34px;
 
-  --text-bone: #ece4d0;
-  --text-parchment: #c7bfa9;
-  --text-ash: #878980;
+  --grace: #ffd978;
 
-  /* Pale weathered stone-gold mist */
-  --mist-light: #b8aa8a;
-  --mist-mid: #6e6858;
-  --mist-dark: #2c2a22;
-  --mist-glow: rgba(184, 170, 138, 0.28);
+  --hud-ink: #fbf1d2;
+  --hud-soft: #cbdac4;
+  --accent: var(--grace);
+  --accent-fill: var(--grace);
+  --accent-fill-hover: #ffe9ae;
+  --accent-ink: #2b2110;
+  --field: rgba(18, 43, 40, 0.9);
+  --field-line: #8fb3a2;
+  --focus: #fff3cb;
+  --accent-text: var(--grace);
 
-  /* Luminous Grace / Erdtree Gold */
-  --gold-antique: #e6be63;
-  --gold-dim: #967735;
-  --gold-glow: rgba(230, 190, 99, 0.42);
-  --gold-tint-bg: rgba(230, 190, 99, 0.13);
+  /* Vellum */
+  --sheet: #e6d8ad;
+  --sheet-ink: #2a2213;
+  --sheet-soft: #62543a;
+  --sheet-line: #b7a472;
+  --sheet-accent: #8f2f16;
+  --sheet-hover: #d6c48f;
+  --sheet-border: 1px solid #2a2213;
+  --sheet-shadow: 0 10px 30px rgba(8, 24, 22, 0.55);
+  --sheet-action: #1d3f3b;
+  --sheet-action-ink: #ffe7a6;
+  --sheet-action-hover: #122b28;
 
-  /* Destined Death / Messmer Flame for active selection & outgoing paths */
-  --accent-active: #eb5030;
-  --accent-active-glow: rgba(235, 80, 48, 0.5);
+  /* Paths */
+  --path-casing: #1b2a22;
+  --path-main: #ffe08a;
+  --path-optional: #f1ead2;
+  --path-active: #fff6d6;
+  --path-walked: #ffc93c;
+  --path-need: #fff6d6;
 
-  /* Shadow of the Erdtree DLC — Veiled Umbral Violet & Shadow Bronze */
-  --dlc-deep: #1b1424;
-  --dlc-blue: #9c7ec7;
-  --dlc-bright: #cdb3f5;
-  --dlc-glow: rgba(168, 136, 218, 0.45);
-  --dlc-text-active: #f1e6ff;
-
-  /* Ranni Dark Moon Frost-Blue for Underground & Secret Triggers */
-  --secret-purple: #649ecc;
-  --secret-bright: #95cbf5;
-
-  /* Blessed Emerald for Completed Nodes */
-  --completed-green: #38b86a;
-  --completed-bright: #5ce08d;
-  --completed-bg: #0c1d14;
-  --completed-seal-bg: #1b7a42;
-  --completed-check: #ecfff2;
-
-  /* Structural borders & surfaces */
-  --border-iron: #2d2c26;
-  --border-gold: rgba(214, 180, 102, 0.34);
-  --header-border: rgba(214, 180, 102, 0.24);
-
-  /* Brand emblem — Golden Grace / Elden Rune Diamond */
-  --brand-mark-border: rgba(230, 190, 99, 0.72);
-  --brand-mark-bg: radial-gradient(circle at 50% 45%, #f7da8a 0%, #b8882e 45%, #191309 100%);
-  --brand-mark-color: #191206;
-  --brand-mark-shadow: 0 0 18px rgba(230, 190, 99, 0.48), inset 0 0 8px rgba(0, 0, 0, 0.45);
-
-  /* HUD & Drawer accents */
-  --filter-active-bg: rgba(230, 190, 99, 0.22);
-  --filter-dlc-active-bg: rgba(156, 126, 199, 0.24);
-  --search-hover-bg: rgba(230, 190, 99, 0.14);
-  --drawer-header-bg: linear-gradient(180deg, rgba(230, 190, 99, 0.16), transparent);
-  --drawer-header-dlc-bg: linear-gradient(180deg, rgba(156, 126, 199, 0.2), transparent);
-  --drawer-handle-bg: rgba(230, 190, 99, 0.08);
-  --badge-main-color: #fce5aa;
-  --badge-main-border: rgba(230, 190, 99, 0.55);
-  --badge-main-bg: rgba(214, 168, 72, 0.22);
-  --complete-btn-border: rgba(230, 190, 99, 0.6);
-  --complete-btn-bg: linear-gradient(180deg, rgba(186, 138, 46, 0.35), rgba(92, 66, 18, 0.48));
-  --complete-btn-hover-bg: linear-gradient(180deg, rgba(224, 172, 64, 0.45), rgba(116, 84, 24, 0.55));
-  --path-code-bg: rgba(235, 80, 48, 0.16);
-
-  /* Map viewport & phases — Golden Erdtree Canopy + Lands Between Night Slate */
-  --viewport-bg:
-    radial-gradient(ellipse at 64% 12%, rgba(236, 190, 88, 0.22) 0%, rgba(196, 146, 54, 0.1) 14%, rgba(112, 86, 36, 0.05) 30%, transparent 54%),
-    radial-gradient(ellipse at 24% 88%, rgba(92, 142, 186, 0.12) 0%, transparent 45%),
-    radial-gradient(ellipse at 74% 96%, rgba(140, 104, 192, 0.15) 0%, transparent 48%),
-    linear-gradient(180deg, #101315 0%, #0a0d0f 55%, #07080a 100%);
-  --phase-frame-bg: rgba(16, 19, 21, 0.46);
-  --phase-frame-stroke: rgba(214, 180, 102, 0.2);
-  --phase-dlc-bg: rgba(24, 17, 34, 0.46);
-  --phase-dlc-stroke: rgba(168, 136, 218, 0.34);
-  --phase-label-color: rgba(224, 192, 118, 0.72);
-  --phase-dlc-label-color: rgba(205, 179, 245, 0.84);
-
-  /* Edges & Nodes */
-  --edge-main-color: rgba(218, 182, 102, 0.6);
-  --edge-opt-color: rgba(138, 142, 136, 0.44);
-  --edge-secret-color: rgba(112, 172, 220, 0.62);
-  --edge-dlc-color: rgba(168, 136, 218, 0.62);
-  --edge-active-badge-bg: #2e110a;
-  --recommended-line-color: rgba(245, 214, 136, 0.32);
-
-  --node-border-default: #30322b;
-  --node-main-stroke: rgba(218, 182, 102, 0.56);
-  --node-opt-stroke: rgba(118, 128, 132, 0.44);
-  --node-dlc-bg: #15101d;
-  --node-dlc-hover-bg: #1e162a;
-  --node-dlc-selected-bg: #241835;
-  --node-dlc-stroke: rgba(164, 132, 214, 0.58);
-  --node-ending-bg: #20160a;
-  --node-ending-stroke: rgba(246, 216, 137, 0.8);
-  --node-selected-bg: #21120d;
-  --node-main-accent: #d9ac4c;
-  --node-opt-accent: #556168;
-
-  /* Typography — Regal Cinzel + Cormorant Garamond */
-  --font-display: "Cinzel", "Cormorant Garamond", "Times New Roman", Georgia, serif;
-  --font-body: "Cormorant Garamond", "EB Garamond", Georgia, serif;
-  --font-ui: "Cormorant Garamond", Georgia, serif;
-  --display-weight: 600;
-  --node-title-size: 12.5px;
+  /* Stops */
+  --name-ink: #fdf5de;
+  --name-soft: #e6dcc3;
+  --name-optional: #f0e8d3;
+  --name-code: #ffd978;
+  --name-done: #ffd978;
+  --name-halo: rgba(20, 24, 22, 0.88);
+  --plate: #1d332e;
+  --plate-rim: #ffe08a;
+  --plate-ink: #ffe9b0;
+  --plate-optional: #54584a;
+  --rim-optional: #e4dcc0;
+  --ink-optional: #f3ecd4;
+  --plate-dlc: #3a2d3c;
+  --rim-dlc: #e6cfa0;
+  --ink-dlc: #f5e6c4;
+  --plate-done: #ffd45e;
+  --rim-done: #fffbe6;
+  --ink-done: #6b4406;
+  --tick: #1d3f3b;
+  --tick-mark: #ffe9ae;
+  --halo-near: #fff6d6;
+  --halo-next: #ffd978;
+  --halo-selected: #ff7a4a;
 }
 
-/* Deep night-slate vignette with warm Erdtree horizon glow */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 5;
-  background:
-    radial-gradient(ellipse at 50% 45%, transparent 42%, rgba(4, 5, 7, 0.78) 100%),
-    radial-gradient(ellipse at 65% 8%, rgba(230, 190, 99, 0.1) 0%, transparent 38%),
-    radial-gradient(ellipse at 50% 106%, rgba(168, 136, 218, 0.12) 0%, transparent 48%);
+.hud-header {
+  background: linear-gradient(rgba(24, 52, 48, 0.94) 40%, rgba(24, 52, 48, 0));
+}
+
+.bottom-bar {
+  background: linear-gradient(rgba(24, 52, 48, 0), rgba(24, 52, 48, 0.94) 55%);
+}
+
+[data-map="under"] .map-viewport { background: #000; }
+[data-map="shadow"] .map-viewport { background: #14130f; }
+
+.region-name {
+  font-family: "Marcellus", Georgia, serif;
+  font-size: 34px;
+  font-style: normal;
+  letter-spacing: 0.1em;
+  text-anchor: middle;
+  fill: var(--name-ink);
+  fill-opacity: 0.6;
+  paint-order: stroke;
+  stroke: var(--name-halo);
+  stroke-width: 5px;
+  stroke-opacity: 0.5;
+}
+
+/* A sheet of vellum with a scribed double border. */
+.detail-drawer {
+  background: var(--sheet);
+  border: 1px solid #2a2213;
+  outline: 6px solid var(--sheet);
+  box-shadow: 0 0 0 7px #2a2213, 0 16px 44px 6px rgba(8, 24, 22, 0.6);
+}
+
+.complete-btn,
+.drawer-body h3 {
+  font-size: 20px;
+}
+
+.cleared-banner {
+  color: #ffe08a;
+  letter-spacing: 0.04em;
+  background: linear-gradient(90deg, transparent, rgba(16, 36, 33, 0.95) 22% 78%, transparent);
+}
+
+@media (max-width: 768px) {
+  .detail-drawer {
+    outline: 0;
+    border-width: 2px 0 0;
+    box-shadow: 0 -10px 30px rgba(8, 24, 22, 0.5);
+  }
 }

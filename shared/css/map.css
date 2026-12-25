@@ -1,6 +1,4 @@
-/* =========================================================
-   Shared SVG Map Viewport, Phases, Paths & Progression Nodes
-   ========================================================= */
+/* The map: scenery, paths and stops. Structure only; colours come from the theme. */
 
 .map-viewport {
   position: fixed;
@@ -8,369 +6,252 @@
   cursor: grab;
   overflow: hidden;
   touch-action: none;
-  background: var(--viewport-bg);
+  background: var(--ground);
 }
 
 .map-viewport.dragging {
   cursor: grabbing;
 }
 
-#map-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
+/* Atlas sheets sit under the drawing as plain images. */
+.map-plate {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: none;
+  transform-origin: 0 0;
 }
 
-/* Phase region frames */
-.phase-frame {
-  fill: var(--phase-frame-bg);
-  stroke: var(--phase-frame-stroke);
-  stroke-width: 1;
-  stroke-dasharray: 6 6;
-  rx: 6;
-}
+.map-plate.is-open { display: block; }
 
-.phase-frame.dlc-frame {
-  fill: var(--phase-dlc-bg);
-  stroke: var(--phase-dlc-stroke);
-}
-
-.phase-label {
-  font-family: var(--font-display);
-  font-size: 13px;
-  letter-spacing: 0.2em;
-  fill: var(--phase-label-color);
-  font-weight: 600;
-}
-
-.phase-label.dlc-label {
-  fill: var(--phase-dlc-label-color);
-}
-
-/* Edges / Paths */
-.edge-group {
+.map-plate img {
+  position: absolute;
+  max-width: none;
+  opacity: 0;
   transition: opacity 0.25s ease;
 }
 
-.edge-path {
-  fill: none;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  transition: stroke 0.25s ease, stroke-width 0.25s ease, opacity 0.25s ease;
+.map-plate img.is-ready { opacity: 1; }
+
+#map-svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.edge-path.type-main {
-  stroke: var(--edge-main-color);
-}
-
-.edge-path.type-optional {
-  stroke: var(--edge-opt-color);
-  stroke-dasharray: 6 5;
-}
-
-.edge-path.type-secret {
-  stroke: var(--edge-secret-color);
-  stroke-dasharray: 3 5;
-}
-
-.edge-path.type-dlc {
-  stroke: var(--edge-dlc-color);
-  stroke-dasharray: 7 4;
-}
-
-/* Highlighted outgoing paths */
-.edge-group.is-outgoing .edge-path {
-  stroke: var(--accent-active);
-  stroke-width: 3.6;
-  stroke-dasharray: 10 6;
-  animation: pathFlow 1.05s linear infinite;
-  filter: drop-shadow(0 0 7px var(--accent-active-glow));
-}
-
-.edge-group.is-outgoing.type-dlc .edge-path {
-  stroke: var(--dlc-bright);
-  filter: drop-shadow(0 0 7px var(--dlc-glow));
-}
-
-.edge-group.is-incoming .edge-path {
-  stroke: var(--gold-antique);
-  stroke-width: 2.6;
-  opacity: 0.92;
-}
-
-.edge-group.is-dimmed {
-  opacity: 0.14;
-}
-
-@keyframes pathFlow {
-  from {
-    stroke-dashoffset: 32;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.edge-badge {
-  cursor: pointer;
-}
-
-.edge-badge-bg {
-  fill: var(--badge-bg, #0d1011);
-  stroke: var(--border-gold);
-  stroke-width: 1;
-  rx: 3;
-  transition: all 0.2s ease;
-}
-
-.edge-badge-text {
-  font-family: var(--font-display);
-  font-size: 9.5px;
-  font-weight: 600;
-  fill: var(--text-ash);
-  text-anchor: middle;
-  dominant-baseline: central;
-  letter-spacing: 0.05em;
-}
-
-.edge-group.is-outgoing .edge-badge-bg {
-  fill: var(--edge-active-badge-bg);
-  stroke: var(--accent-active);
-  stroke-width: 1.4;
-}
-
-.edge-group.is-outgoing.type-dlc .edge-badge-bg {
-  fill: var(--dlc-deep);
-  stroke: var(--dlc-bright);
-}
-
-.edge-group.is-outgoing .edge-badge-text {
-  fill: #fff2f0;
-}
-
-/* Recommended route order polyline */
-.recommended-line {
-  fill: none;
-  stroke: var(--recommended-line-color);
-  stroke-width: 1.6;
-  stroke-dasharray: 4 6;
+#scenery-layer {
   pointer-events: none;
 }
 
-/* Nodes */
-.node-group {
+.dots {
+  fill: none;
+  stroke-linecap: round;
+}
+
+/* Hidden optional routes */
+.node-group.is-hidden-route,
+.edge-group.is-hidden-route {
+  display: none;
+  pointer-events: none;
+}
+
+/* Paths */
+.edge-group {
   cursor: pointer;
+  color: var(--path-main);
   transition: opacity 0.25s ease;
 }
 
-.node-group.is-dimmed {
-  opacity: 0.2;
+.edge-group.route-optional { color: var(--path-optional); }
+.edge-group.is-walked { color: var(--path-walked); }
+
+.edge-group path {
+  fill: none;
 }
 
-.node-card {
-  fill: var(--bg-card);
-  stroke: var(--node-border-default);
-  stroke-width: 1.4;
-  rx: 4;
-  transition: fill 0.2s ease, stroke 0.2s ease, filter 0.2s ease;
+.edge-casing {
+  stroke: var(--path-casing);
+  stroke-width: 9;
+  stroke-linecap: round;
+  opacity: 0.6;
 }
 
-.node-group.cat-main .node-card {
-  stroke: var(--node-main-stroke);
+.edge-path {
+  stroke: currentColor;
+  stroke-width: 3.2;
+  stroke-linecap: round;
 }
 
-.node-group.cat-optional .node-card {
-  stroke: var(--node-opt-stroke);
+#arrow path {
+  fill: context-stroke;
 }
 
-.node-group.cat-dlc .node-card {
-  fill: var(--node-dlc-bg);
-  stroke: var(--node-dlc-stroke);
+.route-optional .edge-path { stroke-dasharray: 10 8; }
+.is-walked .edge-path { stroke-dasharray: none; }
+
+.edge-hit {
+  stroke: transparent;
+  stroke-width: 24;
 }
 
-.node-group.type-ending .node-card {
-  fill: var(--node-ending-bg);
-  stroke: var(--node-ending-stroke);
+.edge-group.is-outgoing {
+  color: var(--path-active);
 }
 
-.node-group:hover .node-card {
-  fill: var(--bg-card-hover);
-  stroke: var(--gold-antique);
-  filter: drop-shadow(0 0 11px var(--gold-glow));
+.edge-group.is-outgoing .edge-casing {
+  opacity: 0.95;
+  stroke-width: 13;
 }
 
-.node-group.cat-dlc:hover .node-card {
-  fill: var(--node-dlc-hover-bg);
-  stroke: var(--dlc-bright);
+.edge-group.is-outgoing .edge-path {
+  stroke-width: 5.5;
+  stroke-dasharray: 16 9;
+  animation: path-flow 1s linear infinite;
 }
 
-/* Selected node */
-.node-group.is-selected .node-card {
-  fill: var(--node-selected-bg);
-  stroke: var(--accent-active);
-  stroke-width: 2.4;
-  filter: drop-shadow(0 0 18px var(--accent-active-glow));
+@keyframes path-flow {
+  from { stroke-dashoffset: 25; }
+  to { stroke-dashoffset: 0; }
 }
 
-.node-group.cat-dlc.is-selected .node-card {
-  fill: var(--node-dlc-selected-bg);
-  stroke: var(--dlc-bright);
-  filter: drop-shadow(0 0 18px var(--dlc-glow));
-}
+.is-atlas .edge-casing,
+.is-atlas .edge-path { vector-effect: non-scaling-stroke; }
+.is-atlas .edge-casing { stroke-width: 6; opacity: 0.55; }
+.is-atlas .edge-path { stroke-width: 2.4; }
+.is-atlas .is-outgoing .edge-casing { stroke-width: 9; }
+.is-atlas .is-outgoing .edge-path { stroke-width: 4; }
+.is-atlas .edge-hit { stroke-width: 60; }
 
-/* Next reachable target nodes */
-.node-group.is-next-target .node-card {
-  stroke: var(--gold-antique);
-  stroke-width: 2.2;
-  filter: drop-shadow(0 0 12px var(--gold-glow));
-}
-
-.node-group.cat-dlc.is-next-target .node-card {
-  stroke: var(--dlc-bright);
-  filter: drop-shadow(0 0 12px var(--dlc-glow));
-}
-
-/* Completed state — unmistakably distinct emerald-sealed & muted */
-.node-group.is-completed .node-card {
-  fill: var(--completed-bg);
-  stroke: var(--completed-green);
-  stroke-width: 1.8;
-}
-
-.node-group.is-completed .node-title {
-  fill: #8bb89b;
-  text-decoration: line-through;
-  text-decoration-color: rgba(92, 224, 141, 0.55);
-}
-
-.node-group.is-completed .node-subtitle {
-  fill: #5d7d69;
-}
-
-.node-group.is-completed .node-code-badge {
-  fill: #0b2416;
-  stroke: var(--completed-green);
-}
-
-.node-group.is-completed .node-code-text {
-  fill: var(--completed-bright);
-}
-
-.node-group.is-completed.is-selected .node-card {
-  stroke: var(--completed-bright);
-  stroke-width: 2.4;
-  filter: drop-shadow(0 0 16px rgba(56, 184, 106, 0.45));
-}
-
-.node-accent-bar {
-  rx: 2;
-}
-
-.node-group.cat-main .node-accent-bar {
-  fill: var(--node-main-accent);
-}
-
-.node-group.cat-optional .node-accent-bar {
-  fill: var(--node-opt-accent, #546066);
-}
-
-.node-group.cat-dlc .node-accent-bar {
-  fill: var(--dlc-blue);
-}
-
-.node-group.is-completed .node-accent-bar {
-  fill: var(--completed-bright);
-}
-
-.node-code-badge {
-  fill: #090b0c;
-  stroke: rgba(150, 168, 158, 0.42);
-  stroke-width: 1;
-  rx: 3;
-}
-
-.node-group.cat-main .node-code-badge {
-  stroke: var(--gold-dim);
-}
-
-.node-group.cat-dlc .node-code-badge {
-  stroke: var(--dlc-blue);
-}
-
-.node-code-text {
-  font-family: var(--font-display);
-  font-size: 10.5px;
-  font-weight: 700;
-  fill: var(--gold-antique);
+.edge-need {
+  font-family: var(--font-body);
   text-anchor: middle;
-  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--path-casing);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  /* Hidden, not removed: the text has to stay measurable. */
+  visibility: hidden;
+  pointer-events: none;
+  font-weight: 500;
+  fill: var(--path-need);
 }
 
-.node-group.cat-optional .node-code-text {
-  fill: var(--mist-light);
+.is-outgoing .edge-need { visibility: visible; }
+.is-atlas .is-short .edge-need { display: none; }
+
+/* Stops */
+.node-group {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.25s ease;
 }
 
-.node-group.cat-dlc .node-code-text {
-  fill: var(--dlc-bright);
+.node-hit {
+  fill: transparent;
+}
+
+.node-halo {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 4;
+}
+
+.node-group text {
+  paint-order: stroke;
+  stroke: var(--name-halo);
+  stroke-linejoin: round;
 }
 
 .node-title {
   font-family: var(--font-display);
-  font-size: var(--node-title-size, 13.5px);
   font-weight: var(--display-weight, 400);
-  fill: var(--text-bone);
-  letter-spacing: 0.04em;
+  fill: var(--name-ink);
+  stroke-width: 6px;
 }
 
-.node-subtitle {
+.node-code {
   font-family: var(--font-body);
-  font-size: 12.5px;
-  font-weight: 500;
-  fill: var(--text-ash);
+  font-size: 0.82em;
+  fill: var(--name-code);
 }
 
-.node-order-pill {
-  display: none;
+.node-subtitle,
+.node-level {
+  font-family: var(--font-body);
+  fill: var(--name-soft);
+  stroke-width: 5px;
 }
 
-body.show-order .node-order-pill {
-  display: inline;
+.node-level { fill: var(--name-code); }
+
+.route-optional .node-title {
+  fill: var(--name-optional, var(--name-ink));
 }
 
-.node-order-bg {
-  fill: #1b160d;
-  stroke: var(--gold-antique);
-  stroke-width: 1;
-  rx: 9;
+/* On an atlas a name can give way to its neighbours; pointing at the stop shows it. */
+.node-label.is-brief .node-subtitle,
+.node-label.is-brief .node-level,
+.node-label.is-hidden { display: none; }
+.node-group:hover .node-label.is-hidden,
+.node-group:focus-visible .node-label.is-hidden { display: inline; }
+
+/* A door to a stop on another sheet. */
+.is-door .m-plate { stroke-dasharray: 5 6; }
+.is-door .node-title { font-style: italic; }
+
+/* Sections of a drawn map. */
+.section-rule { fill: none; stroke: var(--section-line); stroke-width: 1.5; }
+.section-name { font-family: var(--font-display); font-weight: var(--display-weight, 400); font-size: 44px; fill: var(--section-ink); }
+.section-note { font-family: var(--font-body); font-size: 24px; fill: var(--section-soft); }
+
+.m-plate { fill: var(--plate); stroke: var(--plate-rim); stroke-width: 3; }
+.m-line { fill: none; stroke: var(--plate-ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.m-ink { fill: var(--plate-ink); }
+.m-flame { fill: var(--plate-flame, var(--plate-ink)); }
+
+.is-expansion { --plate: var(--plate-dlc); --plate-rim: var(--rim-dlc); --plate-ink: var(--ink-dlc); }
+.route-optional { --plate: var(--plate-optional); --plate-rim: var(--rim-optional); --plate-ink: var(--ink-optional); }
+
+.node-group:hover .node-halo,
+.node-group:focus-visible .node-halo,
+.is-next-target .node-halo {
+  stroke: var(--halo-near);
 }
 
-.node-order-text {
-  font-family: var(--font-display);
-  font-size: 9.5px;
-  font-weight: 700;
-  fill: var(--gold-antique);
-  text-anchor: middle;
-  dominant-baseline: central;
+.is-up-next .node-halo {
+  stroke: var(--halo-next);
+  stroke-dasharray: 5 6;
 }
 
-.node-check-seal {
-  display: none;
+.node-group.is-selected .node-halo {
+  stroke: var(--halo-selected);
+  stroke-width: 6;
+  stroke-dasharray: none;
 }
 
-.node-group.is-completed .node-check-seal {
-  display: inline;
+/* Cleared: the mark lights up and gains a tick, and its name steps back. */
+.node-group.is-completed {
+  --plate: var(--plate-done);
+  --plate-rim: var(--rim-done);
+  --plate-ink: var(--ink-done);
+  --plate-flame: var(--ink-done);
 }
 
-.node-check-circle {
-  fill: var(--completed-seal-bg, #1b7a42);
-  stroke: var(--completed-bright);
-  stroke-width: 1.6;
+.is-completed .node-title {
+  fill: var(--name-done);
 }
 
-.node-check-mark {
-  fill: none;
-  stroke: var(--completed-check, #ecfff2);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+.node-tick { display: none; }
+.is-completed .node-tick { display: inline; }
+.node-tick circle { fill: var(--tick); stroke: var(--rim-done); stroke-width: 2; }
+.node-tick path { fill: none; stroke: var(--tick-mark); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+.node-group.is-dimmed { opacity: 0.3; }
+.edge-group.is-dimmed { opacity: 0.12; }
+
+/* Drawn maps, zoomed out: heavier paths and stronger halos. */
+.is-far .edge-path { stroke-width: 5; }
+.is-far .node-title,
+.is-far .node-subtitle,
+.is-far .node-level { stroke-width: 7px; }

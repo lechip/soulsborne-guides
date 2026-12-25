@@ -3,189 +3,98 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#080a0b" />
-  <title>Elden Ring — Tarnished Progression Map</title>
+  <meta name="theme-color" content="#234743" />
+  <title>Elden Ring route guide</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Marcellus&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../shared/css/base.css" />
-  <link rel="stylesheet" href="css/theme.css" />
   <link rel="stylesheet" href="../shared/css/hud.css" />
   <link rel="stylesheet" href="../shared/css/map.css" />
   <link rel="stylesheet" href="../shared/css/drawer.css" />
   <link rel="stylesheet" href="../shared/css/responsive.css" />
+  <link rel="stylesheet" href="css/theme.css" />
 </head>
-<body>
-  <!-- Top HUD -->
-  <header class="hud-header">
-    <div class="brand-cluster">
-      <a class="brand" href="../index.html" title="Back to Progression Hub">
-        <div class="brand-mark" aria-hidden="true"><span>✧</span></div>
-        <div class="brand-text">
-          <h1>Elden Ring</h1>
-          <p>Tarnished Progression Map · Lands Between &amp; Shadow of the Erdtree</p>
-        </div>
-      </a>
-
-      <div class="game-switcher">
-        <button id="switcher-btn" class="switcher-btn" type="button" aria-haspopup="true" aria-expanded="false">
-          Guides ▾
-        </button>
-        <div id="switcher-menu" class="switcher-menu" role="menu">
-          <a class="switcher-link" href="../index.html" role="menuitem">
-            <span>All Guides Hub</span>
-            <span class="switcher-tag">Home</span>
-          </a>
-          <a class="switcher-link" href="../bloodborne/index.html" role="menuitem">
-            <span>Bloodborne</span>
-            <span class="switcher-tag">25 Nodes</span>
-          </a>
-          <a class="switcher-link is-current" href="index.html" role="menuitem">
-            <span>Elden Ring</span>
-            <span class="switcher-tag">Active</span>
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <div class="hud-controls">
-      <div class="filter-group" role="group" aria-label="Filter routes">
-        <button class="filter-btn active" data-filter="all">All</button>
-        <button class="filter-btn" data-filter="main">Main</button>
-        <button class="filter-btn" data-filter="optional">Optional</button>
-        <button class="filter-btn" data-filter="dlc">DLC</button>
-      </div>
-
-      <div class="search-wrap">
-        <input
-          id="search-input"
-          class="search-input"
-          type="text"
-          placeholder="Search boss, region, code…"
-          autocomplete="off"
-        />
-        <div id="search-results" class="search-results"></div>
-      </div>
-
-      <button id="order-toggle-btn" class="hud-btn" title="Show Fextralife recommended step order (#1–#62)">
-        Route Order
-      </button>
-
-      <button id="overlay-toggle-btn" class="hud-btn" title="Optional background Lands Between map overlay">
-        Map Overlay
-      </button>
-
-      <div id="progress-text" class="progress-pill">
-        Felled / Cleared: <strong>0 / 62</strong>
-      </div>
-    </div>
-  </header>
-
-  <!-- Subtle initial hint -->
-  <div id="hint-toast" class="hint-toast">
-    Tap any node (e.g. <strong>05 · Stormveil Castle</strong> or <strong>S07 · Shadow Keep</strong>) to illuminate next paths · Drag to pan · Pinch or scroll to zoom
-  </div>
-
-  <!-- Optional Map Overlay Popover -->
-  <aside id="overlay-popover" class="overlay-popover" aria-label="Map overlay controls">
-    <h3>Map Image Overlay</h3>
-    <p>Ready for future alignment: load any Lands Between or Realm of Shadow map image behind the logical node graph.</p>
-    <div class="overlay-field">
-      <label for="overlay-file">Image File (PNG / JPG / WebP)</label>
-      <input id="overlay-file" type="file" accept="image/*" />
-    </div>
-    <div class="overlay-field">
-      <label for="overlay-opacity">Opacity</label>
-      <input id="overlay-opacity" type="range" min="0.05" max="0.9" step="0.05" value="0.35" />
-    </div>
-    <div class="overlay-field">
-      <label for="overlay-scale">Scale</label>
-      <input id="overlay-scale" type="range" min="0.5" max="2.0" step="0.05" value="1.0" />
-    </div>
-    <div class="overlay-actions">
-      <button id="overlay-clear" class="hud-btn">Clear Image</button>
-    </div>
-  </aside>
-
-  <!-- Main Interactive SVG Viewport -->
+<body class="game-elden-ring">
   <main id="map-viewport" class="map-viewport">
-    <svg id="map-svg" xmlns="http://www.w3.org/2000/svg">
+    <div id="map-plates" aria-hidden="true"></div>
+    <svg id="map-svg" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Elden Ring progression map">
       <defs>
-        <marker id="arrow-default" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="rgba(218, 182, 102, 0.78)" />
-        </marker>
-        <marker id="arrow-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#eb5030" />
-        </marker>
-        <marker id="arrow-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#e6be63" />
-        </marker>
-        <marker id="arrow-dlc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="rgba(168, 136, 218, 0.8)" />
-        </marker>
-        <marker id="arrow-dlc-bright" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#cdb3f5" />
+        <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto">
+          <path d="M0 .5 9.5 5 0 9.5 2.6 5Z" />
         </marker>
       </defs>
-
       <g id="world-group">
-        <g id="overlay-layer"></g>
-        <g id="phase-layer"></g>
-        <g id="recommended-layer"></g>
+        <g id="scenery-layer" aria-hidden="true"></g>
         <g id="edge-layer"></g>
         <g id="node-layer"></g>
       </g>
     </svg>
   </main>
 
-  <!-- Right Detail Drawer / Mobile Bottom Sheet (Tarnished Journal) -->
-  <aside id="detail-drawer" class="detail-drawer" aria-label="Node details">
-    <div class="drawer-handle" aria-hidden="true"><span></span></div>
-    <div id="drawer-header" class="drawer-header">
-      <button id="drawer-close" class="drawer-close" aria-label="Close panel">&times;</button>
-      <div id="drawer-meta" class="drawer-meta-row"></div>
-      <h2 id="drawer-title" class="drawer-title">Select a Node</h2>
-      <div id="drawer-subtitle" class="drawer-subtitle"></div>
+  <header class="hud-header">
+    <div class="brand-cluster">
+      <h1>Elden Ring</h1>
+      <p id="progress-text" class="progress-text"></p>
+      <div class="game-switcher">
+        <button id="switcher-btn" class="switcher-btn" type="button" aria-expanded="false" aria-controls="switcher-menu">Change game</button>
+        <nav id="switcher-menu" class="switcher-menu" aria-label="Guides">
+          <a class="switcher-link" href="../index.html">All guides</a>
+          <a class="switcher-link" href="../bloodborne/index.html">Bloodborne</a>
+          <a class="switcher-link is-current" href="index.html" aria-current="page">Elden Ring</a>
+        </nav>
+      </div>
     </div>
 
+    <div class="hud-controls">
+      <div id="route-controls" class="route-controls"></div>
+      <div class="search-wrap">
+        <input id="search-input" class="search-input" type="search" placeholder="Boss, region or code" aria-label="Search the map" autocomplete="off" />
+        <div id="search-results" class="search-results"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="map-switch">
+    <div id="map-tabs" class="map-tabs" role="group" aria-label="Choose a map"></div>
+    <p id="map-note" class="map-note"></p>
+  </div>
+
+  <div id="hint-toast" class="hint-toast">Tap a grace or a rune to see where it leads.</div>
+  <div id="cleared-banner" class="cleared-banner" role="status"></div>
+
+  <aside id="detail-drawer" class="detail-drawer" aria-label="Stop details">
+    <div class="drawer-handle" aria-hidden="true"><span></span></div>
+    <div id="drawer-header" class="drawer-header">
+      <button id="drawer-close" class="drawer-close" type="button" aria-label="Close panel">&times;</button>
+      <div id="drawer-meta" class="drawer-meta-row"></div>
+      <h2 id="drawer-title" class="drawer-title"></h2>
+      <div id="drawer-subtitle" class="drawer-subtitle"></div>
+    </div>
     <div class="drawer-body">
       <p id="drawer-summary" class="drawer-summary"></p>
-
-      <div id="drawer-info-grid" class="info-grid"></div>
-
-      <button id="complete-btn" class="complete-btn">Mark Node Completed</button>
-
-      <div>
-        <div class="section-heading">
-          <span>Next Possible Paths</span>
-        </div>
+      <dl id="drawer-info-grid" class="facts"></dl>
+      <button id="complete-btn" class="complete-btn" type="button">Mark as cleared</button>
+      <section>
+        <h3>Where it leads</h3>
         <div id="next-paths-list" class="path-list"></div>
-      </div>
-
-      <div>
-        <div class="section-heading">
-          <span>Reached From</span>
-        </div>
+      </section>
+      <section>
+        <h3>Reached from</h3>
         <div id="prev-paths-list" class="path-list"></div>
-      </div>
+      </section>
     </div>
   </aside>
 
-  <!-- Bottom Legend & Zoom Controls -->
-  <div class="bottom-left-bar">
-    <div class="legend-card" aria-label="Map legend">
-      <span class="legend-item"><span class="legend-swatch swatch-main"></span> Main Path</span>
-      <span class="legend-item"><span class="legend-swatch swatch-opt"></span> Optional</span>
-      <span class="legend-item"><span class="legend-swatch swatch-secret"></span> Underground / Secret</span>
-      <span class="legend-item"><span class="legend-swatch swatch-dlc"></span> Shadow of the Erdtree</span>
+  <footer class="bottom-bar">
+    <button id="next-btn" class="next-btn" type="button" hidden></button>
+    <div class="zoom-controls" role="group" aria-label="Zoom">
+      <button id="zoom-out" class="zoom-btn" type="button" aria-label="Zoom out">−</button>
+      <button id="zoom-fit" class="zoom-btn" type="button">Whole map</button>
+      <button id="zoom-in" class="zoom-btn" type="button" aria-label="Zoom in">+</button>
     </div>
-
-    <div class="zoom-controls" aria-label="Zoom controls">
-      <button id="zoom-out" class="zoom-btn" title="Zoom out">−</button>
-      <button id="zoom-fit" class="zoom-btn" title="Fit entire map">Fit</button>
-      <button id="zoom-in" class="zoom-btn" title="Zoom in">+</button>
-    </div>
-  </div>
+    <div id="route-legend" class="legend" aria-label="Route types"></div>
+  </footer>
 
   <script type="module" src="/src/elden-ring/main.ts"></script>
 </body>

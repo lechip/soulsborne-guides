@@ -1,217 +1,86 @@
-/* =========================================================
-   Shared Responsive — Tablet & Mobile Bottom Sheet Layout
-   ========================================================= */
+/* Tablet and phone layout. */
 
-@media (max-width: 1180px) {
-  .brand-text p,
-  .legend-card {
-    display: none;
-  }
-  .search-input {
-    width: 145px;
-  }
+@media (max-width: 960px) {
+  .hud-header { flex-direction: column; }
+  .map-switch { top: calc(126px + env(safe-area-inset-top, 0px)); }
+}
+
+@media (max-width: 860px) {
+  .legend { display: none; }
 }
 
 @media (max-width: 768px) {
   .hud-header {
-    height: auto;
-    flex-direction: column;
-    align-items: stretch;
     gap: 8px;
-    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
-    background: rgba(11, 13, 14, 0.96);
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 28px;
   }
 
-  .brand-cluster {
+  .hud-header > * { width: 100%; }
+
+  .brand-cluster { gap: 0 14px; }
+  .brand-cluster h1 { font-size: var(--brand-size-small, 32px); }
+  .progress-text span { display: none; }
+
+  .game-switcher { margin-left: auto; }
+  .switcher-btn { min-height: 40px; }
+  .switcher-menu { left: auto; right: 0; }
+
+  .hud-controls { gap: 10px; justify-content: space-between; }
+  .route-toggle { padding: 0 10px; gap: 7px; font-size: 15px; }
+  .route-toggle::before { width: 14px; }
+  .search-wrap { flex: 1; min-width: 0; }
+  .search-input { width: 100%; font-size: 16px; } /* 16px stops iOS zooming in on focus */
+  .search-results { width: calc(100vw - 32px); max-height: 45vh; }
+
+  .map-switch { left: 16px; right: 16px; top: calc(114px + env(safe-area-inset-top, 0px)); }
+  .map-tab { flex: 1 1 auto; padding: 0 4px; font-size: 16px; }
+  .map-note { font-size: 15px; }
+
+  .hint-toast { left: 16px; right: 16px; bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+
+  .bottom-bar {
+    gap: 8px;
     justify-content: space-between;
+    padding: 28px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+    transition: opacity 0.2s ease;
   }
 
-  .brand-mark {
-    width: 28px;
-    height: 28px;
-    font-size: 13px;
-  }
+  .drawer-open .bottom-bar { opacity: 0; visibility: hidden; }
+  /* Fingers pinch, so the zoom steps give their room to the controls that matter. */
+  #zoom-in,
+  #zoom-out { display: none; }
+  .zoom-btn { padding: 0 10px; min-width: 44px; min-height: 44px; }
+  .next-btn { flex: 1 1 auto; min-width: 0; padding: 8px 14px 10px; }
+  .next-btn span { font-size: 18px; }
 
-  .brand-text h1 {
-    font-size: 16px;
-    letter-spacing: 0.12em;
-  }
-
-  .switcher-btn {
-    padding: 6px 9px;
-    font-size: 10px;
-    min-height: 32px;
-  }
-
-  .switcher-menu {
-    left: auto;
-    right: 0;
-  }
-
-  .hud-controls {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding-bottom: 2px;
-  }
-
-  .hud-controls::-webkit-scrollbar {
-    display: none;
-  }
-
-  .filter-group {
-    flex-shrink: 0;
-  }
-
-  .filter-btn {
-    padding: 8px 10px;
-    font-size: 10.5px;
-    min-height: 36px;
-  }
-
-  .search-wrap {
-    flex-shrink: 0;
-  }
-
-  .search-input {
-    width: 150px;
-    font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
-    padding: 6px 10px;
-    min-height: 36px;
-  }
-
-  .search-input:focus {
-    width: 185px;
-  }
-
-  .search-results {
-    position: fixed;
-    top: calc(104px + env(safe-area-inset-top, 0px));
-    left: 12px;
-    right: 12px;
-    max-height: 45vh;
-  }
-
-  .hud-btn {
-    flex-shrink: 0;
-    padding: 8px 10px;
-    font-size: 10.5px;
-    min-height: 36px;
-  }
-
-  .progress-pill {
-    flex-shrink: 0;
-    padding: 6px 10px;
-    font-size: 10.5px;
-    min-height: 36px;
-  }
-
-  .hint-toast {
-    top: calc(108px + env(safe-area-inset-top, 0px));
-    left: 12px;
-    right: 12px;
-    transform: none;
-    text-align: center;
-    font-size: 13px;
-    padding: 7px 10px;
-  }
-
-  /* Mobile Bottom Sheet */
+  /* Bottom sheet */
   .detail-drawer {
     top: auto;
     left: 0;
     right: 0;
     bottom: 0;
     width: 100%;
-    max-width: 100%;
-    height: 54vh;
-    max-height: 68vh;
-    border-radius: 14px 14px 0 0;
-    border-left: none;
-    border-right: none;
-    border-bottom: none;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    height: 56vh;
     transform: translateY(105%);
   }
 
-  .detail-drawer.open {
-    transform: translateY(0);
-  }
-
   .drawer-handle {
-    display: flex;
-    justify-content: center;
-    padding: 8px 0 2px;
-    background: var(--drawer-handle-bg, rgba(255, 255, 255, 0.04));
-    flex-shrink: 0;
+    display: block;
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    padding: 9px;
   }
 
   .drawer-handle span {
-    width: 40px;
+    display: block;
+    width: 44px;
     height: 4px;
-    border-radius: 2px;
-    background: var(--border-gold);
+    margin: auto;
+    background: var(--sheet-line);
   }
 
-  .drawer-header {
-    padding: 10px 16px 12px;
-  }
-
-  .drawer-close {
-    width: 36px;
-    height: 36px;
-    font-size: 20px;
-    top: 8px;
-    right: 12px;
-  }
-
-  .drawer-title {
-    font-size: 20px;
-  }
-
-  .drawer-body {
-    padding: 14px 16px 20px;
-    gap: 14px;
-  }
-
-  .path-card {
-    padding: 11px 12px;
-    min-height: 48px;
-  }
-
-  .complete-btn {
-    padding: 12px 14px;
-    min-height: 44px;
-  }
-
-  /* Zoom controls on mobile */
-  .bottom-left-bar {
-    left: auto;
-    right: 14px;
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-    transition: opacity 0.2s ease, transform 0.2s ease;
-  }
-
-  body.drawer-open .bottom-left-bar {
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(12px);
-  }
-
-  .zoom-btn {
-    padding: 10px 14px;
-    font-size: 14px;
-    min-height: 42px;
-    min-width: 42px;
-  }
-
-  .overlay-popover {
-    top: calc(108px + env(safe-area-inset-top, 0px));
-    left: 12px;
-    right: 12px;
-    width: auto;
-  }
+  .drawer-header { padding: 24px 20px 0; }
+  .drawer-title { font-size: calc(var(--drawer-title-size, 36px) * 0.86); }
+  .drawer-body { padding: 12px 20px calc(28px + env(safe-area-inset-bottom, 0px)); }
 }

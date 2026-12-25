@@ -1,28 +1,24 @@
-/* =========================================================
-   Shared Journal Detail Drawer & Path Cards
-   ========================================================= */
+/* The detail panel. Each theme gives it its own material and edge. */
 
 .detail-drawer {
   position: fixed;
-  top: 76px;
-  right: 18px;
-  bottom: 18px;
-  width: 364px;
-  max-width: calc(100vw - 36px);
-  z-index: 35;
-  background: var(--bg-panel);
-  border: 1px solid var(--border-gold);
-  border-radius: 4px;
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.88), inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  z-index: 40;
+  top: 84px;
+  right: 28px;
+  bottom: 28px;
+  width: 392px;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  transform: translateX(calc(100% + 28px));
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  color: var(--sheet-ink);
+  visibility: hidden;
+  transform: translateX(calc(100% + 60px));
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 0.3s;
 }
 
 .detail-drawer.open {
-  transform: translateX(0);
+  visibility: visible;
+  transform: none;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .drawer-handle {
@@ -30,289 +26,151 @@
 }
 
 .drawer-header {
-  padding: 16px 18px 14px;
-  border-bottom: 1px solid var(--header-border);
-  background: var(--drawer-header-bg);
   position: relative;
-}
-
-.drawer-header.is-dlc {
-  background: var(--drawer-header-dlc-bg);
+  padding: 26px 28px 0;
 }
 
 .drawer-close {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 28px;
-  height: 28px;
-  background: transparent;
-  border: 1px solid var(--border-iron);
-  border-radius: 3px;
-  color: var(--text-ash);
-  font-size: 16px;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  transition: all 0.2s ease;
-}
-
-.drawer-close:hover {
-  color: var(--text-bone);
-  border-color: var(--mist-light);
+  top: 14px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  font-size: 28px;
+  line-height: 1;
 }
 
 .drawer-meta-row {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  padding-right: 34px;
-  flex-wrap: wrap;
+  gap: 10px;
+  padding-right: 44px;
+  color: var(--sheet-soft);
 }
 
-.badge {
-  font-family: var(--font-display);
-  font-size: 10px;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  padding: 3px 7px;
-  border-radius: 2px;
-  border: 1px solid var(--border-iron);
-}
-
-.badge-code {
-  color: var(--gold-antique);
-  border-color: var(--gold-dim);
-  background: var(--gold-tint-bg);
-}
-
-.badge-main {
-  color: var(--badge-main-color);
-  border-color: var(--badge-main-border);
-  background: var(--badge-main-bg);
-}
-
-.badge-optional {
-  color: var(--mist-light);
-  border-color: rgba(150, 168, 158, 0.42);
-  background: rgba(150, 168, 158, 0.12);
-}
-
-.badge-dlc {
-  color: var(--dlc-bright);
-  border-color: var(--dlc-blue);
-  background: var(--filter-dlc-active-bg);
-}
-
-.badge-order {
-  color: var(--text-ash);
-  background: rgba(255, 255, 255, 0.03);
+.stop-code {
+  color: var(--sheet-accent);
+  font-weight: 700;
 }
 
 .drawer-title {
+  margin-top: 6px;
+  padding-right: 28px;
   font-family: var(--font-display);
-  font-size: 22px;
   font-weight: var(--display-weight, 400);
-  color: var(--text-bone);
-  letter-spacing: 0.05em;
-  line-height: 1.15;
+  font-size: var(--drawer-title-size, 36px);
+  line-height: 1;
+  text-wrap: balance;
 }
 
 .drawer-subtitle {
-  font-size: 15px;
-  color: var(--mist-light);
-  margin-top: 3px;
+  margin-top: 8px;
   font-style: italic;
+  color: var(--sheet-soft);
 }
 
 .drawer-body {
-  padding: 16px 18px;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 28px 36px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sheet-line) transparent;
 }
 
 .drawer-summary {
-  font-size: 16px;
-  line-height: 1.5;
-  color: var(--text-parchment);
+  font-size: 18px;
+  line-height: 1.42;
 }
 
-.info-grid {
+.facts {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: auto minmax(0, 1fr);
+  margin: 16px 0 20px;
+  border-top: 1px solid var(--sheet-line);
 }
 
-.info-box {
-  background: rgba(150, 168, 158, 0.04);
-  border: 1px solid var(--border-iron);
-  border-radius: 3px;
-  padding: 8px 10px;
+.facts dt,
+.facts dd {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--sheet-line);
+  line-height: 1.25;
 }
 
-.info-box.info-span-full {
-  grid-column: 1 / -1;
+.facts dt {
+  padding-right: 18px;
+  color: var(--sheet-soft);
 }
 
-.info-label {
-  font-family: var(--font-display);
-  font-size: 9.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-ash);
-  margin-bottom: 3px;
-}
-
-.info-value {
-  font-size: 14px;
-  color: var(--text-bone);
-  line-height: 1.3;
+.facts dd {
+  font-weight: 500;
 }
 
 .complete-btn {
   width: 100%;
-  padding: 10px 14px;
-  border-radius: 3px;
-  border: 1px solid var(--complete-btn-border);
-  background: var(--complete-btn-bg);
-  color: #fff3f2;
+  min-height: 50px;
+  padding: 8px 16px 10px;
   font-family: var(--font-display);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  font-weight: var(--display-weight, 400);
+  font-size: 22px;
+  background: var(--sheet-action);
+  color: var(--sheet-action-ink);
 }
 
 .complete-btn:hover {
-  border-color: var(--accent-active);
-  background: var(--complete-btn-hover-bg);
-  box-shadow: 0 0 14px var(--accent-active-glow);
+  background: var(--sheet-action-hover);
 }
 
 .complete-btn.is-done {
-  border-color: var(--completed-green);
-  background: rgba(56, 184, 106, 0.18);
-  color: #cbe3d0;
+  background: none;
+  color: var(--sheet-ink);
+  box-shadow: inset 0 0 0 2px var(--sheet-ink);
 }
 
-.section-heading {
+.drawer-body h3 {
+  margin: 24px 0 2px;
   font-family: var(--font-display);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--mist-light);
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.path-list {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
+  font-weight: var(--display-weight, 400);
+  font-size: 22px;
 }
 
 .path-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 11px;
-  background: rgba(18, 22, 23, 0.9);
-  border: 1px solid var(--border-iron);
-  border-left: 3px solid var(--node-main-accent);
-  border-radius: 3px;
-  cursor: pointer;
-  text-align: left;
+  display: block;
   width: 100%;
-  transition: all 0.18s ease;
+  padding: 10px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--sheet-line);
 }
 
-.path-card.type-optional {
-  border-left-color: var(--mist-mid);
-}
-
-.path-card.type-secret {
-  border-left-color: var(--secret-purple);
-}
-
-.path-card.type-dlc {
-  border-left-color: var(--dlc-blue);
-}
-
-.path-card.is-incoming {
-  border-left-color: #44504d;
-  opacity: 0.88;
-}
-
-.path-card:hover {
-  background: rgba(28, 34, 35, 0.96);
-  border-color: var(--mist-light);
-  transform: translateX(2px);
-}
-
-.path-card-main {
-  min-width: 0;
+.path-card:hover .path-target-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .path-card-top {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 2px;
-}
-
-.path-code {
-  font-family: var(--font-display);
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--accent-active);
-  background: var(--path-code-bg);
-  padding: 1px 5px;
-  border-radius: 2px;
-}
-
-.path-card.type-dlc .path-code {
-  color: var(--dlc-bright);
-  background: var(--filter-dlc-active-bg);
-}
-
-.path-card.is-incoming .path-code {
-  color: var(--gold-antique);
-  background: var(--gold-tint-bg);
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .path-target-name {
-  font-family: var(--font-display);
-  font-size: 13px;
-  color: var(--text-bone);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.path-route {
+  color: var(--sheet-soft);
+  font-size: 15px;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.path-req {
-  font-size: 13.5px;
-  color: var(--text-ash);
-  font-style: italic;
-}
-
-.path-arrow {
-  color: var(--mist-mid);
-  font-size: 14px;
-  flex-shrink: 0;
+.path-req,
+.empty-note {
+  color: var(--sheet-soft);
 }
 
 .empty-note {
-  font-size: 14px;
-  color: var(--text-ash);
+  padding: 8px 0;
   font-style: italic;
 }

@@ -3,12 +3,16 @@ import type { MapNode, MapStore } from "./types";
 export interface CameraOptions {
   store: MapStore;
   onBackgroundClick: () => void;
+  /** Called after every move with the scale and whether the map is in its overview. */
+  onMove: (scale: number, isFar: boolean) => void;
 }
 
 export interface CameraController {
   fitToScreen: () => void;
   focusInitialView: (startNode: MapNode | undefined) => void;
   centerOnNode: (node: MapNode) => void;
+  /** Moves the map only when the open panel would cover the stop. */
+  keepInView: (node: MapNode) => void;
   zoomAt: (factor: number, clientX: number, clientY: number) => void;
   isDragging: () => boolean;
 }
@@ -19,7 +23,7 @@ function getRequiredEl<T extends Element>(id: string): T {
   return el as unknown as T;
 }
 
-export function createCamera({ store, onBackgroundClick }: CameraOptions): CameraController {
+export function createCamera({ store, onBackgroundClick, onMove }: CameraOptions): CameraController {
   const { data, state } = store;
   const cam = state.camera;
 
@@ -43,38 +47,65 @@ export function createCamera({ store, onBackgroundClick }: CameraOptions): Camer
   let pinchOriginTx = 0;
   let pinchOriginTy = 0;
 
+  const isAtlas = Boolean(data.maps);
+  /** An atlas opens on the region around the next stop, not on the whole continent. */
+  const OPENING_SCALE = 0.2;
+  const MAX_SCALE = isAtlas ? 1 : 2.2;
+
+  /** The area that holds stops, in map units. */
+  function bounds(): { x: number; y: number; width: number; height: number } {
+    return data.maps?.find((p) => p.id === state.mapId)?.bounds ?? { x: 0, y: 0, ...data.worldBounds };
+  }
+
   function getMinScale(): number {
     const vw = viewport.clientWidth || 1000;
     const vh = viewport.clientHeight || 700;
-    const { width, height } = data.worldBounds;
+    const { width, height } = bounds();
     const fit = Math.min(vw / width, vh / height);
+    if (isAtlas) return fit * 0.7;
     return Math.max(0.12, Math.min(0.2, fit * 0.8));
   }
 
+  /** Below this scale the map swaps full labels for a few large names. */
+  const FAR_SCALE = 0.62;
+
   function applyTransform(): void {
+    // Keep some of the map in view however far the drag goes.
+    const { x, y, width, height } = bounds();
+    const vw = viewport.clientWidth;
+    const vh = viewport.clientHeight;
+    const s = cam.scale;
+    cam.tx = Math.min(vw * 0.7 - x * s, Math.max(vw * 0.3 - (x + width) * s, cam.tx));
+    cam.ty = Math.min(vh * 0.75 - y * s, Math.max(vh * 0.3 - (y + height) * s, cam.ty));
+    const isFar = !isAtlas && s < FAR_SCALE;
+    svg.classList.toggle("is-far", isFar);
     worldGroup.setAttribute("transform", `translate(${cam.tx}, ${cam.ty}) scale(${cam.scale})`);
+    onMove(s, isFar);
   }
 
   function fitToScreen(): void {
     const vw = viewport.clientWidth;
     const vh = viewport.clientHeight;
     const isMobile = vw <= 768;
-    const padX = isMobile ? 20 : 60;
-    const padY = isMobile ? 120 : 100;
-    const { width, height } = data.worldBounds;
+    const padX = isMobile ? 12 : 28;
+    const top = isMobile ? (isAtlas ? 190 : 120) : 88;
+    const bottom = isMobile ? 100 : 96;
+    const { x, y, width, height } = bounds();
 
     const scaleX = (vw - padX * 2) / width;
-    const scaleY = (vh - padY * 2) / height;
+    const scaleY = (vh - top - bottom) / height;
     cam.scale = Math.max(getMinScale(), Math.min(1.0, Math.min(scaleX, scaleY)));
-    cam.tx = (vw - width * cam.scale) / 2;
-    cam.ty = (vh - height * cam.scale) / 2 + (isMobile ? 36 : 18);
+    cam.tx = (vw - width * cam.scale) / 2 - x * cam.scale;
+    cam.ty = top + (vh - top - bottom - height * cam.scale) / 2 - y * cam.scale;
     applyTransform();
   }
 
   function focusInitialView(startNode: MapNode | undefined): void {
-    if (viewport.clientWidth <= 768 && startNode) {
-      cam.scale = 0.65;
-      cam.tx = viewport.clientWidth / 2 - startNode.x * cam.scale;
+    if (startNode && (isAtlas || viewport.clientWidth <= 768)) {
+      cam.scale = isAtlas ? OPENING_SCALE : 0.5;
+      // Drawn maps read left to right, so what comes next needs the room.
+      const across = isAtlas ? 0.5 : 0.26;
+      cam.tx = viewport.clientWidth * across - startNode.x * cam.scale;
       cam.ty = viewport.clientHeight / 2 - startNode.y * cam.scale + 20;
       applyTransform();
     } else {
@@ -88,24 +119,34 @@ export function createCamera({ store, onBackgroundClick }: CameraOptions): Camer
     const isMobile = vw <= 768;
 
     if (isMobile) {
-      cam.scale = Math.min(Math.max(cam.scale, 0.72), 1.05);
+      cam.scale = isAtlas ? Math.min(Math.max(cam.scale, 0.24), 0.6) : Math.min(Math.max(cam.scale, 0.72), 1.05);
       const topBarH = 104;
       const visibleH = vh * 0.46 - topBarH;
       const targetY = topBarH + Math.max(visibleH / 2, 70);
       cam.tx = vw / 2 - node.x * cam.scale;
       cam.ty = targetY - node.y * cam.scale;
     } else {
-      const drawerOffset = drawer.classList.contains("open") && vw > 900 ? -160 : 0;
-      cam.scale = Math.min(Math.max(cam.scale, 0.85), 1.15);
+      const drawerOffset = drawer.classList.contains("open") && vw > 900 ? -190 : 0;
+      cam.scale = isAtlas ? Math.min(Math.max(cam.scale, 0.28), 0.6) : Math.min(Math.max(cam.scale, 0.85), 1.15);
       cam.tx = vw / 2 + drawerOffset - node.x * cam.scale;
       cam.ty = vh / 2 - node.y * cam.scale;
     }
     applyTransform();
   }
 
+  function keepInView(node: MapNode): void {
+    const x = node.x * cam.scale + cam.tx;
+    const y = node.y * cam.scale + cam.ty;
+    const right = viewport.clientWidth - (viewport.clientWidth > 768 ? drawer.offsetWidth + 28 : 0);
+    const room = 150;
+    if (x < room || x > right - room || y < 120 || y > viewport.clientHeight - 130) {
+      centerOnNode(node);
+    }
+  }
+
   function zoomAt(factor: number, clientX: number, clientY: number): void {
     const prevScale = cam.scale;
-    const nextScale = Math.max(getMinScale(), Math.min(2.2, prevScale * factor));
+    const nextScale = Math.max(getMinScale(), Math.min(MAX_SCALE, prevScale * factor));
     const ratio = nextScale / prevScale;
 
     cam.tx = clientX - (clientX - cam.tx) * ratio;
@@ -202,7 +243,7 @@ export function createCamera({ store, onBackgroundClick }: CameraOptions): Camer
           const curMidY = (t1.clientY + t2.clientY) / 2;
           const nextScale = Math.max(
             getMinScale(),
-            Math.min(2.2, pinchStartScale * (dist / pinchStartDist))
+            Math.min(MAX_SCALE, pinchStartScale * (dist / pinchStartDist))
           );
           const ratio = nextScale / pinchStartScale;
 
@@ -241,7 +282,8 @@ export function createCamera({ store, onBackgroundClick }: CameraOptions): Camer
     getRequiredEl<HTMLButtonElement>("zoom-fit").addEventListener("click", fitToScreen);
 
     window.addEventListener("resize", () => {
-      if (!state.selectedId && viewport.clientWidth > 768) fitToScreen();
+      if (isAtlas) applyTransform();
+      else if (!state.selectedId && viewport.clientWidth > 768) fitToScreen();
     });
   }
 
@@ -251,6 +293,7 @@ export function createCamera({ store, onBackgroundClick }: CameraOptions): Camer
     fitToScreen,
     focusInitialView,
     centerOnNode,
+    keepInView,
     zoomAt,
     isDragging: () => didDrag
   };
