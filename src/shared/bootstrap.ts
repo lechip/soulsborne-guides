@@ -111,13 +111,12 @@ export function initProgressionMap(data: GameMapData, skin: GameSkin): void {
 
   function handleToggleComplete(): void {
     if (!state.selectedId) return;
-    const cleared = store.toggleCompleted(state.selectedId);
+    store.toggleCompleted(state.selectedId);
     hud.updateProgress();
     renderer.updateVisualStates();
     const current = nodeById.get(state.selectedId);
     if (!current) return;
     drawer.render(current);
-    if (cleared) hud.announce(skin.clearedMessage(current));
   }
 
   state.activeRoute = null;

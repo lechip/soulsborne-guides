@@ -120,11 +120,6 @@
   font-weight: 600;
 }
 
-.cleared-banner {
-  color: #ff5a4c;
-  background: linear-gradient(90deg, transparent, rgba(8, 7, 11, 0.94) 22% 78%, transparent);
-}
-
 @media (max-width: 768px) {
   .hud-header { background: linear-gradient(rgba(18, 16, 22, 0.96) 72%, rgba(18, 16, 22, 0)); }
   .bottom-bar { background: linear-gradient(rgba(10, 14, 18, 0), rgba(10, 14, 18, 0.95) 32%); }

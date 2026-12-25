@@ -144,8 +144,6 @@ export interface GameSkin {
   marker: (node: MapNode) => string;
   /** World-space font size of names in the zoomed-out view. */
   farTitleSize: number;
-  /** The line shown when a stop is cleared. */
-  clearedMessage: (node: MapNode) => string;
 }
 
 /** True when clearing this stop means beating a boss. */

@@ -17,11 +17,5 @@ function marker(node: MapNode): string {
 export const ELDEN_RING_SKIN: GameSkin = {
   scenery: () => "",
   marker,
-  farTitleSize: 26,
-  clearedMessage: (node) =>
-    !hasBoss(node)
-      ? "Lost Grace Discovered"
-      : node.route === "optional"
-        ? "Enemy Felled"
-        : "Great Enemy Felled"
+  farTitleSize: 26
 };
