@@ -1,3 +1,4 @@
+import { hasBoss } from "./types";
 import type { MapEdge, MapNode, MapStore } from "./types";
 
 export interface DrawerOptions {
@@ -30,6 +31,7 @@ export function createDrawer({
   const drawer = getRequiredEl<HTMLElement>("detail-drawer");
   const drawerHeader = getRequiredEl<HTMLElement>("drawer-header");
   const drawerHandle = drawer.querySelector<HTMLElement>(".drawer-handle");
+  const drawerBody = drawer.querySelector<HTMLElement>(".drawer-body");
   const drawerClose = getRequiredEl<HTMLButtonElement>("drawer-close");
   const drawerMeta = getRequiredEl<HTMLElement>("drawer-meta");
   const drawerTitle = getRequiredEl<HTMLElement>("drawer-title");
@@ -61,12 +63,11 @@ export function createDrawer({
       btn.innerHTML = `
         <div class="path-card-main">
           <div class="path-card-top">
+            <span class="path-target-name">${linkedNode.title}</span>
             <span class="path-code">${edge.id}</span>
-            <span class="path-target-name">${linkedNode.code} · ${linkedNode.title}</span>
           </div>
           <div class="path-req">${edge.label}</div>
         </div>
-        <span class="path-arrow">${isIncoming ? "←" : "→"}</span>
       `;
       btn.addEventListener("click", () => onSelectNode(linkedNode.id, true));
       container.appendChild(btn);
@@ -74,44 +75,37 @@ export function createDrawer({
   }
 
   function renderInfoGrid(node: MapNode): void {
-    const boxes: Array<{ label: string; value: string; full: boolean }> = [
+    const boxes: Array<{ label: string; value: string }> = [
       {
         label: "Key / Trigger",
-        value: node.keyItem || "None",
-        full: false
+        value: node.keyItem || "None"
       },
       {
         label: "Suggested Level",
-        value: node.recommendedLevel ? `${levelPrefix} ${node.recommendedLevel}` : "—",
-        full: false
+        value: node.recommendedLevel ? `${levelPrefix} ${node.recommendedLevel}` : "—"
       }
     ];
 
     if (node.scaduLevel) {
       boxes.push({
         label: "Scadutree Blessing",
-        value: node.scaduLevel,
-        full: !node.upgradeLevel
+        value: node.scaduLevel
       });
     }
 
     if (node.upgradeLevel) {
       boxes.push({
         label: "Weapon Upgrade",
-        value: node.upgradeLevel,
-        full: !node.scaduLevel
+        value: node.upgradeLevel
       });
     }
 
+    if (hasBoss(node)) {
+      boxes.unshift({ label: node.bosses.length > 1 ? "Bosses" : "Boss", value: node.bosses.join(", ") });
+    }
+
     drawerInfoGrid.innerHTML = boxes
-      .map(
-        (b) => `
-          <div class="info-box${b.full ? " info-span-full" : ""}">
-            <div class="info-label">${b.label}</div>
-            <div class="info-value">${b.value}</div>
-          </div>
-        `
-      )
+      .map((b) => `<dt>${b.label}</dt><dd>${b.value}</dd>`)
       .join("");
   }
 
@@ -126,9 +120,8 @@ export function createDrawer({
           : "Optional";
 
     drawerMeta.innerHTML = `
-      <span class="badge badge-code">Node ${node.code}</span>
-      <span class="badge badge-${node.category}">${catLabel}</span>
-      <span class="badge badge-order">Route #${node.order}</span>
+      <span class="stop-code">${node.code}</span>
+      <span>${catLabel}, step ${node.order} of ${store.data.nodes.length}</span>
     `;
 
     drawerTitle.textContent = node.title;
@@ -138,7 +131,7 @@ export function createDrawer({
 
     const isDone = state.completed.has(node.id);
     completeBtn.classList.toggle("is-done", isDone);
-    completeBtn.textContent = isDone ? "✓ Marked as Completed" : "Mark Node Completed";
+    completeBtn.textContent = isDone ? "Cleared. Undo?" : "Mark as cleared";
 
     renderPathCards(nextPathsList, outgoingMap.get(node.id) ?? [], false);
     renderPathCards(prevPathsList, incomingMap.get(node.id) ?? [], true);
@@ -146,17 +139,22 @@ export function createDrawer({
 
   function open(node: MapNode): void {
     render(node);
+    drawerBody?.scrollTo(0, 0);
+    drawer.inert = false;
     drawer.classList.add("open");
     document.body.classList.add("drawer-open");
   }
 
   function close(): void {
     drawer.classList.remove("open");
+    drawer.inert = true;
     document.body.classList.remove("drawer-open");
   }
 
   drawerClose.addEventListener("click", onClose);
   completeBtn.addEventListener("click", onToggleComplete);
+
+  drawer.inert = true;
 
   let sheetStartY = 0;
   [drawerHandle, drawerHeader].forEach((el) => {

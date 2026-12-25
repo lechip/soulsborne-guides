@@ -23,6 +23,7 @@ export function createStore(data: GameMapData): MapStore {
 
   const state: AppState = {
     selectedId: null,
+    mapId: data.maps?.[0]?.id ?? "",
     filter: "all",
     showOrder: false,
     completed: new Set<string>(),
@@ -73,6 +74,12 @@ export function createStore(data: GameMapData): MapStore {
     return state.completed.has(nodeId);
   }
 
+  function nextStop(): MapNode | undefined {
+    return [...data.nodes]
+      .sort((a, b) => a.order - b.order)
+      .find((n) => !state.completed.has(n.id));
+  }
+
   return {
     data,
     meta,
@@ -82,6 +89,7 @@ export function createStore(data: GameMapData): MapStore {
     incomingMap,
     loadProgress,
     saveProgress,
-    toggleCompleted
+    toggleCompleted,
+    nextStop
   };
 }

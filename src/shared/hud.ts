@@ -3,6 +3,7 @@ import type { FilterMode, MapStore } from "./types";
 export interface HudOptions {
   store: MapStore;
   onFilterChange: () => void;
+  onOpenMap: (id: string) => void;
   onSelectNode: (id: string, shouldPan: boolean) => void;
   onOrderToggle: (visible: boolean) => void;
   onOverlayChange: () => void;
@@ -11,7 +12,11 @@ export interface HudOptions {
 
 export interface HudController {
   updateProgress: () => void;
+  /** Marks the open sheet of the atlas. */
+  updateMap: () => void;
   hideHint: () => void;
+  /** Shows the game's own victory line for a moment. */
+  announce: (message: string) => void;
 }
 
 function getRequiredEl<T extends HTMLElement>(id: string): T {
@@ -23,6 +28,7 @@ function getRequiredEl<T extends HTMLElement>(id: string): T {
 export function createHud({
   store,
   onFilterChange,
+  onOpenMap,
   onSelectNode,
   onOrderToggle,
   onOverlayChange,
@@ -46,13 +52,61 @@ export function createHud({
   const overlayScaleInput = getRequiredEl<HTMLInputElement>("overlay-scale");
   const overlayClearBtn = getRequiredEl<HTMLButtonElement>("overlay-clear");
 
+  const nextBtn = getRequiredEl<HTMLButtonElement>("next-btn");
+  const banner = getRequiredEl<HTMLElement>("cleared-banner");
+  let bannerTimer = 0;
+
   const progressLabel = meta.progressLabel || "Cleared";
 
   function updateProgress(): void {
     const total = data.nodes.length;
     const done = state.completed.size;
-    progressText.innerHTML = `${progressLabel}: <strong>${done} / ${total}</strong>`;
+    progressText.innerHTML = `<strong>${done}</strong> of ${total} <span>${progressLabel}</span>`;
+
+    if (done > 0) hideHint();
+
+    const next = store.nextStop();
+    nextBtn.hidden = !next;
+    nextBtn.innerHTML = next ? `<small>Next on the route</small> <span>${next.title}</span>` : "";
   }
+
+  const mapTabs = document.getElementById("map-tabs");
+  const mapNote = document.getElementById("map-note");
+  data.maps?.forEach((plate) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "map-tab";
+    btn.dataset.map = plate.id;
+    btn.textContent = plate.label;
+    btn.addEventListener("click", () => onOpenMap(plate.id));
+    mapTabs?.appendChild(btn);
+  });
+
+  function updateMap(): void {
+    const plate = data.maps?.find((p) => p.id === state.mapId);
+    if (mapNote) mapNote.textContent = plate?.note ?? "";
+    mapTabs?.querySelectorAll<HTMLButtonElement>(".map-tab").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.map === state.mapId));
+    });
+  }
+
+  function announce(message: string): void {
+    window.clearTimeout(bannerTimer);
+    banner.textContent = message;
+    banner.classList.remove("show");
+    // Restart the animation when two stops are cleared in a row.
+    void banner.offsetWidth;
+    banner.classList.add("show");
+    bannerTimer = window.setTimeout(() => {
+      banner.classList.remove("show");
+      banner.textContent = "";
+    }, 2400);
+  }
+
+  nextBtn.addEventListener("click", () => {
+    const next = store.nextStop();
+    if (next) onSelectNode(next.id, true);
+  });
 
   function hideHint(): void {
     hintToast?.classList.add("hidden");
@@ -78,7 +132,8 @@ export function createHud({
       searchResults.innerHTML = `<div class="search-item"><span class="search-item-title" style="color:var(--text-ash)">No matching locations</span></div>`;
     } else {
       matches.slice(0, 10).forEach((n) => {
-        const div = document.createElement("div");
+        const div = document.createElement("button");
+        div.type = "button";
         div.className = "search-item";
         div.innerHTML = `
           <span class="search-item-code">${n.code}</span>
@@ -98,7 +153,8 @@ export function createHud({
   if (switcherBtn && switcherMenu) {
     switcherBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      switcherMenu.classList.toggle("open");
+      const open = switcherMenu.classList.toggle("open");
+      switcherBtn.setAttribute("aria-expanded", String(open));
     });
   }
 
@@ -174,5 +230,5 @@ export function createHud({
     }
   });
 
-  return { updateProgress, hideHint };
+  return { updateProgress, updateMap, hideHint, announce };
 }

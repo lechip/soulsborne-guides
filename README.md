@@ -34,7 +34,9 @@
 - **Spoiler-Light Design:** Brief orientation notes, suggested levels/upgrades, and unlock triggers without story spoilers.
 - **Playthrough Checklist:** Mark nodes as completed; progress persists locally in `localStorage` per game (`soulsborne_guides_bloodborne_v1` and `soulsborne_guides_elden_ring_v1`).
 - **Mobile & Touch Ready:** 1-finger pan, 2-finger pinch-to-zoom, and a swipe-down bottom sheet journal on mobile screens.
-- **Future Map Overlay Support:** Built-in **Map Overlay** tool to align an image behind the logical SVG graph.
+- **Real Elden Ring Maps:** Every stop sits at its true place on three sheets: Lands Between, Underground, and the Realm of Shadow, entered from Mohgwyn Palace. Dashed rings are doors to stops on another sheet.
+- **Route List:** Each section with its levels and progress, and each stop with its boss, levels, upgrade tier and key item.
+- **Map Image Tool:** Load any image to lay over the open map.
 
 ## Tech Stack & Project Structure
 
@@ -51,15 +53,16 @@ Built with **TypeScript** (`strict: true`) and **Vite** (multi-page static build
 ├── shared/css/                 # Shared structural CSS (base, hud, map, drawer, responsive)
 ├── bloodborne/
 │   ├── index.html              # Bloodborne route (/bloodborne/)
-│   └── css/theme.css           # Blood Moon crimson & misty sage-verdigris theme
+│   └── css/theme.css           # One night over Yharnam: lamps, blood and torn notes
 ├── elden-ring/
 │   ├── index.html              # Elden Ring route (/elden-ring/)
-│   └── css/theme.css           # Erdtree Gold & Night Obsidian theme
-└── src/
+│   └── css/theme.css           # The game's maps, vellum, verdigris and grace gold
+├── src/
     ├── shared/                 # Typed engine (types, state, renderer, camera, drawer, hud, bootstrap)
-    ├── hub/main.ts             # Hub progress hydrator
-    ├── bloodborne/             # Bloodborne typed data & entry point
-    └── elden-ring/             # Elden Ring + DLC typed data & entry point
+    ├── hub/main.ts             # Hub pictures & progress
+    ├── bloodborne/             # Bloodborne typed data, skyline drawing & entry point
+    └── elden-ring/             # Elden Ring + DLC typed data, atlas sheets & entry point
+└── public/maps/                # Elden Ring map images (see "Map images")
 ```
 
 ## Local Development
@@ -79,6 +82,10 @@ npm run preview    # Preview the built production site locally
 1. In your GitHub repository (`https://github.com/lechip/soulsborne-guides`), go to **Settings → Pages**.
 2. Under **Build and deployment → Source**, select **GitHub Actions**.
 3. Push to `main` — `.github/workflows/deploy.yml` automatically typechecks, builds `dist/`, and publishes `/`, `/bloodborne/`, and `/elden-ring/`.
+
+## Map images
+
+The images in `public/maps/` are the in-game maps of *Elden Ring* and *Shadow of the Erdtree*, © FromSoftware, Inc. and Bandai Namco Entertainment Inc. They come from the tiles in [jw-ofs/elden-ring-map](https://github.com/jw-ofs/elden-ring-map) and are **not** covered by this project's MIT License. This is an unofficial, non-commercial fan project. Without that folder the guide still works: stops keep their places on a plain ground.
 
 ## License
 

@@ -3,88 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#070809" />
-  <title>Soulsborne Guides — Bloodborne &amp; Elden Ring</title>
+  <meta name="theme-color" content="#17151d" />
+  <title>Soulsborne guides</title>
+  <meta name="description" content="Spoiler-light walkthrough maps for Bloodborne and Elden Ring. Pick a game, follow its branching route of bosses and areas, and tick off what you have cleared. Bloodborne is a gothic skyline from dusk to Blood Moon; Elden Ring is set on the maps of the Lands Between and the Realm of Shadow." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=IM+Fell+English+SC&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;1,400&family=Grenze+Gotisch:wght@500&family=Grenze:wght@400;500&family=Marcellus+SC&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/hub.css" />
 </head>
 <body>
-  <main class="hub-shell">
-    <header class="hub-header">
-      <div class="hub-kicker">Interactive Spoiler-Light Walkthroughs</div>
-      <h1>Soulsborne Guides</h1>
-      <p>Navigate branching regions, optional bosses, secret triggers, and DLC expansions with numbered node-and-path maps.</p>
-    </header>
+  <header>
+    <h1>Soulsborne guides</h1>
+    <p>Where to go next, without the story spoiled.</p>
+  </header>
 
-    <section class="guide-grid" aria-label="Available game progression guides">
-      <!-- Bloodborne Card -->
-      <a class="guide-card card-bloodborne" href="bloodborne/index.html">
-        <div class="card-top">
-          <div class="card-emblem" aria-hidden="true"><span>✦</span></div>
-          <h2 class="card-title">Bloodborne</h2>
-          <div class="card-subtitle">Base Game &amp; The Old Hunters DLC</div>
-          <p class="card-desc">
-            Track the hunt from Central Yharnam through the Blood Moon and Nightmare realms, with numbered paths, suggested Blood Levels, and Fextralife route order.
-          </p>
-          <div class="card-tags">
-            <span class="tag">25 Nodes</span>
-            <span class="tag">30 Paths</span>
-            <span class="tag">The Old Hunters</span>
-          </div>
-        </div>
+  <main>
+    <a class="world yharnam" href="bloodborne/index.html">
+      <svg id="yharnam-art" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+      <div class="words">
+        <h2>Bloodborne</h2>
+        <p>With The Old Hunters. 25 stops, 30 paths.</p>
+        <p class="status" id="bb-status"></p>
+      </div>
+    </a>
 
-        <div class="card-footer">
-          <div class="progress-row">
-            <span>Saved Progress</span>
-            <strong id="bb-progress-label">0 / 25</strong>
-          </div>
-          <div class="progress-track">
-            <div id="bb-progress-bar" class="progress-fill"></div>
-          </div>
-          <div class="card-cta">
-            <span>Enter Yharnam</span>
-            <span aria-hidden="true">→</span>
-          </div>
-        </div>
-      </a>
-
-      <!-- Elden Ring Card -->
-      <a class="guide-card card-elden" href="elden-ring/index.html">
-        <div class="card-top">
-          <div class="card-emblem" aria-hidden="true"><span>✧</span></div>
-          <h2 class="card-title">Elden Ring</h2>
-          <div class="card-subtitle">Lands Between &amp; Shadow of the Erdtree</div>
-          <p class="card-desc">
-            Expanded checkpoint graph covering Limgrave to the Ashen Capital, Ranni's Eternal Cities, Haligtree, and the Realm of Shadow with Rune Levels, Weapon Upgrades, and Scadutree tiers.
-          </p>
-          <div class="card-tags">
-            <span class="tag">62 Nodes</span>
-            <span class="tag">68 Paths</span>
-            <span class="tag">Shadow of the Erdtree</span>
-          </div>
-        </div>
-
-        <div class="card-footer">
-          <div class="progress-row">
-            <span>Saved Progress</span>
-            <strong id="er-progress-label">0 / 62</strong>
-          </div>
-          <div class="progress-track">
-            <div id="er-progress-bar" class="progress-fill"></div>
-          </div>
-          <div class="card-cta">
-            <span>Enter the Lands Between</span>
-            <span aria-hidden="true">→</span>
-          </div>
-        </div>
-      </a>
-    </section>
-
-    <footer class="hub-footer">
-      Progress saves locally in your browser · Works offline &amp; on mobile touchscreens
-    </footer>
+    <a class="world lands-between" href="elden-ring/index.html">
+      <svg id="lands-art" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+      <div class="words">
+        <h2>Elden Ring</h2>
+        <p>With Shadow of the Erdtree. 62 stops, 68 paths.</p>
+        <p class="status" id="er-status"></p>
+      </div>
+    </a>
   </main>
 
   <script type="module" src="/src/hub/main.ts"></script>

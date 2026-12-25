@@ -14,7 +14,7 @@ export const BLOODBORNE_DATA: GameMapData = {
     storageKey: "soulsborne_guides_bloodborne_v1",
     levelPrefix: "BL",
     dlcBadgeLabel: "The Old Hunters DLC",
-    progressLabel: "Slain / Cleared",
+    progressLabel: "cleared",
     initialMobileFocusId: "father_gascoigne",
     startEmptyNote: "Starting point of the hunt.",
     endEmptyNote: "End of this branch. Return to another hub or continue the main hunt."
@@ -37,7 +37,7 @@ export const BLOODBORNE_DATA: GameMapData = {
   phases: [
     {
       id: "dusk",
-      label: "I. DUSK — EARLY HUNT",
+      label: "I. Dusk — Early hunt",
       x: 40,
       y: 45,
       width: 1050,
@@ -45,7 +45,7 @@ export const BLOODBORNE_DATA: GameMapData = {
     },
     {
       id: "night",
-      label: "II. NIGHT — DEEPENING MYSTERY",
+      label: "II. Night — Deepening mystery",
       x: 1110,
       y: 45,
       width: 540,
@@ -53,7 +53,7 @@ export const BLOODBORNE_DATA: GameMapData = {
     },
     {
       id: "bloodmoon",
-      label: "III. BLOOD MOON — LATE GAME",
+      label: "III. Blood Moon — Late game",
       x: 1670,
       y: 45,
       width: 1030,
@@ -61,11 +61,11 @@ export const BLOODBORNE_DATA: GameMapData = {
     },
     {
       id: "dlc",
-      label: "THE OLD HUNTERS — DLC NIGHTMARE (RECOMMENDED BEFORE FINALE)",
-      x: 1030,
-      y: 1045,
-      width: 1320,
-      height: 365,
+      label: "The Old Hunters — DLC nightmare (recommended before finale)",
+      x: 330,
+      y: 1170,
+      width: 2020,
+      height: 240,
       isDlc: true
     }
   ],

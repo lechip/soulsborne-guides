@@ -1,39 +1,29 @@
-interface HubProgressEntry {
-  storageKey: string;
-  total: number;
-  labelId: string;
-  barId: string;
+import { BLOODBORNE_DATA } from "../bloodborne/data";
+import { ELDEN_RING_DATA } from "../elden-ring/data";
+import { createStore } from "../shared/state";
+import type { GameMapData } from "../shared/types";
+import { landsBetweenArt, yharnamArt } from "./art";
+
+function showStatus(data: GameMapData, elementId: string): void {
+  const el = document.getElementById(elementId);
+  if (!el) return;
+  const store = createStore(data);
+  store.loadProgress();
+  const done = store.state.completed.size;
+  const next = store.nextStop();
+  el.textContent = !next
+    ? "Every stop cleared"
+    : done === 0
+      ? `Begin at ${next.title}`
+      : `${done} cleared. Next: ${next.title}`;
 }
 
-const HUB_GUIDES: HubProgressEntry[] = [
-  {
-    storageKey: "soulsborne_guides_bloodborne_v1",
-    total: 25,
-    labelId: "bb-progress-label",
-    barId: "bb-progress-bar"
-  },
-  {
-    storageKey: "soulsborne_guides_elden_ring_v1",
-    total: 62,
-    labelId: "er-progress-label",
-    barId: "er-progress-bar"
-  }
-];
-
-function hydrateProgress({ storageKey, total, labelId, barId }: HubProgressEntry): void {
-  try {
-    const raw = localStorage.getItem(storageKey) || "[]";
-    const saved: unknown = JSON.parse(raw);
-    const count = Array.isArray(saved) ? Math.min(saved.length, total) : 0;
-    const pct = total > 0 ? Math.round((count / total) * 100) : 0;
-
-    const labelEl = document.getElementById(labelId);
-    const barEl = document.getElementById(barId);
-    if (labelEl) labelEl.textContent = `${count} / ${total} (${pct}%)`;
-    if (barEl) barEl.style.width = `${pct}%`;
-  } catch {
-    // Ignore storage errors
-  }
+function draw(elementId: string, art: string): void {
+  const el = document.getElementById(elementId);
+  if (el) el.innerHTML = art;
 }
 
-HUB_GUIDES.forEach(hydrateProgress);
+draw("yharnam-art", yharnamArt());
+draw("lands-art", landsBetweenArt());
+showStatus(BLOODBORNE_DATA, "bb-status");
+showStatus(ELDEN_RING_DATA, "er-status");

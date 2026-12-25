@@ -1,133 +1,138 @@
-/* =========================================================
-   Bloodborne Theme — Sooty Raven-Black, Misty Sage-Teal Fog,
-   Vivid Blood Moon Crimson & Candlelit Tower Amber
-   ========================================================= */
+/* Bloodborne: one night over Yharnam. Soot and bruised sky, notes on grey rag
+   paper, lamplight for what is done and blood for where to go next. */
 
 :root {
-  --bg-void: #08090a;
-  --bg-deep: #0e1011;
-  --bg-panel: rgba(13, 15, 16, 0.95);
-  --bg-card: #121516;
-  --bg-card-hover: #1a1f20;
+  --ground: #16151b;
+  --font-display: "Grenze Gotisch", "UnifrakturCook", Georgia, serif;
+  --font-body: "Grenze", Georgia, serif;
+  --display-weight: 500;
+  --brand-size: 54px;
+  --brand-size-small: 40px;
+  --drawer-title-size: 44px;
 
-  --text-bone: #e2e1d9;
-  --text-parchment: #b7c0b9;
-  --text-ash: #7c8982;
+  --blood: #c81e28;
+  --lamp: #f2b75c;
 
-  /* Misty weathered sage-slate from the foggy spires */
-  --mist-light: #96a89e;
-  --mist-mid: #5b6e66;
-  --mist-dark: #2a3431;
-  --mist-glow: rgba(138, 162, 150, 0.28);
+  --hud-ink: #f0ebdf;
+  --hud-soft: #cfc7bd;
+  --accent: var(--blood);
+  --accent-fill: var(--blood);
+  --accent-fill-hover: #a5141e;
+  --accent-ink: #fff4ea;
+  --field: rgba(18, 17, 23, 0.72);
+  --field-line: #8b8389;
+  --focus: var(--lamp);
+  --accent-text: var(--lamp);
+  --list-ground: rgba(16, 15, 20, 0.95);
+  --list-solid: #131218;
+  --list-hover: rgba(242, 183, 92, 0.1);
 
-  /* Warm flickering tower-window candlelight amber */
-  --gold-antique: #e6b85c;
-  --gold-dim: #8a6b35;
-  --gold-glow: rgba(230, 184, 92, 0.34);
-  --gold-tint-bg: rgba(230, 184, 92, 0.12);
+  /* Rag paper */
+  --sheet: #c6c5ba;
+  --sheet-ink: #1b191e;
+  --sheet-soft: #4b474c;
+  --sheet-line: #96948c;
+  --sheet-accent: #98121c;
+  --sheet-hover: #b3b2a7;
+  --sheet-border: 0;
+  --sheet-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
+  --sheet-action: #1b191e;
+  --sheet-action-ink: #f0ebdf;
+  --sheet-action-hover: #98121c;
 
-  /* Piercing Blood Moon red */
-  --blood-dark: #5c0e15;
-  --blood-crimson: #c91822;
-  --blood-bright: #f5222d;
-  --accent-active: #f5222d;
-  --accent-active-glow: rgba(245, 34, 45, 0.48);
+  /* Paths */
+  --path-casing: #0d0c11;
+  --path-main: #ddd3c3;
+  --path-optional: #a29daa;
+  --path-secret: #e0a3bd;
+  --path-dlc: #a5ddd1;
+  --path-active: #ff4038;
+  --path-walked: var(--lamp);
+  --path-need: #ffe9dd;
+  --route-order: #f2b75c;
+  --route-order-ink: #f2b75c;
 
-  /* Deep misty teal for The Old Hunters DLC */
-  --dlc-deep: #0d2428;
-  --dlc-blue: #589ba3;
-  --dlc-bright: #92dce0;
-  --dlc-glow: rgba(114, 194, 200, 0.42);
-  --dlc-text-active: #e4f8fa;
+  /* Sections */
+  --section-ink: #e9dfd0;
+  --section-soft: #b9b0ab;
+  --section-line: rgba(233, 223, 208, 0.2);
 
-  /* Muted plum-ash for hidden/secret triggers */
-  --secret-purple: #8c6b7a;
-  --secret-bright: #c295a8;
-
-  /* Completed emerald state */
-  --completed-green: #38b86a;
-  --completed-bright: #5ce08d;
-  --completed-bg: #0c1d14;
-  --completed-seal-bg: #1b7a42;
-  --completed-check: #ecfff2;
-
-  /* Structural borders & surfaces */
-  --border-iron: #262c2b;
-  --border-gold: rgba(150, 168, 158, 0.32);
-  --header-border: rgba(150, 168, 158, 0.22);
-
-  /* Brand emblem */
-  --brand-mark-border: rgba(245, 34, 45, 0.55);
-  --brand-mark-bg: radial-gradient(circle at 50% 45%, #f5222d 0%, #a8121c 45%, #160a0c 100%);
-  --brand-mark-color: #ffe8d6;
-  --brand-mark-shadow: 0 0 18px rgba(245, 34, 45, 0.45), inset 0 0 8px rgba(0, 0, 0, 0.5);
-
-  /* HUD & Drawer accents */
-  --filter-active-bg: rgba(201, 24, 34, 0.28);
-  --filter-dlc-active-bg: rgba(88, 155, 163, 0.22);
-  --search-hover-bg: rgba(201, 24, 34, 0.16);
-  --drawer-header-bg: linear-gradient(180deg, rgba(201, 24, 34, 0.16), transparent);
-  --drawer-header-dlc-bg: linear-gradient(180deg, rgba(88, 155, 163, 0.18), transparent);
-  --drawer-handle-bg: rgba(201, 24, 34, 0.08);
-  --badge-main-color: #ffc2c5;
-  --badge-main-border: rgba(245, 34, 45, 0.55);
-  --badge-main-bg: rgba(201, 24, 34, 0.24);
-  --complete-btn-border: rgba(245, 34, 45, 0.55);
-  --complete-btn-bg: linear-gradient(180deg, rgba(201, 24, 34, 0.34), rgba(92, 14, 21, 0.44));
-  --complete-btn-hover-bg: linear-gradient(180deg, rgba(235, 28, 40, 0.44), rgba(118, 16, 25, 0.52));
-  --path-code-bg: rgba(245, 34, 45, 0.14);
-
-  /* Map viewport & phases */
-  --viewport-bg:
-    radial-gradient(circle at 78% 19%, rgba(242, 24, 34, 0.28) 0%, rgba(210, 28, 38, 0.14) 7%, rgba(160, 42, 48, 0.07) 16%, transparent 34%),
-    radial-gradient(ellipse at 52% 24%, rgba(114, 138, 127, 0.16) 0%, rgba(62, 78, 72, 0.09) 36%, transparent 68%),
-    radial-gradient(ellipse at 50% 98%, rgba(116, 144, 134, 0.22) 0%, rgba(44, 58, 54, 0.14) 30%, transparent 62%),
-    linear-gradient(180deg, #101414 0%, #0b0d0e 52%, #070809 100%);
-  --phase-frame-bg: rgba(14, 18, 18, 0.42);
-  --phase-frame-stroke: rgba(150, 168, 158, 0.18);
-  --phase-dlc-bg: rgba(14, 30, 34, 0.42);
-  --phase-dlc-stroke: rgba(114, 194, 200, 0.3);
-  --phase-label-color: rgba(164, 184, 174, 0.65);
-  --phase-dlc-label-color: rgba(146, 220, 224, 0.78);
-
-  /* Edges & Nodes */
-  --edge-main-color: rgba(152, 172, 162, 0.56);
-  --edge-opt-color: rgba(124, 137, 130, 0.42);
-  --edge-secret-color: rgba(176, 132, 152, 0.52);
-  --edge-dlc-color: rgba(102, 174, 180, 0.58);
-  --edge-active-badge-bg: #30080c;
-  --recommended-line-color: rgba(230, 184, 92, 0.3);
-
-  --node-border-default: #2c3533;
-  --node-main-stroke: rgba(150, 168, 158, 0.5);
-  --node-opt-stroke: rgba(110, 120, 126, 0.44);
-  --node-dlc-bg: #0e1a1d;
-  --node-dlc-hover-bg: #132529;
-  --node-dlc-selected-bg: #0e2429;
-  --node-dlc-stroke: rgba(98, 170, 176, 0.56);
-  --node-ending-bg: #1c0b0e;
-  --node-ending-stroke: rgba(245, 34, 45, 0.72);
-  --node-selected-bg: #1e0b0e;
-  --node-main-accent: #c91822;
-  --node-opt-accent: #546066;
-
-  /* Typography */
-  --font-display: "IM Fell English SC", "Cormorant Garamond", "Times New Roman", Georgia, serif;
-  --font-body: "Cormorant Garamond", "EB Garamond", Georgia, serif;
-  --font-ui: "Cormorant Garamond", Georgia, serif;
-  --display-weight: 400;
-  --node-title-size: 13.5px;
+  /* Stops */
+  --name-ink: #f4efe4;
+  --name-soft: #cfc8c2;
+  --name-optional: #d8d3d3;
+  --name-code: #e9b978;
+  --name-done: #cfa871;
+  --name-halo: rgba(15, 14, 19, 0.88);
+  --plate: #17151b;
+  --plate-rim: #d9cfbf;
+  --plate-ink: #f0e8da;
+  --plate-optional: #2c2a33;
+  --rim-optional: #8b8794;
+  --ink-optional: #c9c4ce;
+  --plate-dlc: #0f2a2e;
+  --rim-dlc: #8fcabf;
+  --ink-dlc: #c9efe6;
+  --plate-done: var(--lamp);
+  --rim-done: #fff0cf;
+  --ink-done: #2a1708;
+  --tick: #2a1708;
+  --tick-mark: #ffd894;
+  --halo-near: #f0e8da;
+  --halo-next: var(--lamp);
+  --halo-selected: #ff4038;
 }
 
-/* Deep raven-shadow vignette & moody Blood Moon + sage fog atmosphere */
-body::before {
+.hud-header {
+  background: linear-gradient(rgba(18, 16, 22, 0.6), rgba(18, 16, 22, 0));
+}
+
+.bottom-bar {
+  background: linear-gradient(rgba(10, 14, 18, 0), rgba(10, 14, 18, 0.9));
+}
+
+.section.is-dlc {
+  --section-ink: #c4e6de;
+  --section-soft: #97bdb6;
+  --section-line: rgba(143, 202, 191, 0.28);
+}
+
+/* A torn note: the sheet itself is a ragged shape so its shadow follows the tear. */
+.detail-drawer {
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.6));
+}
+
+.detail-drawer::before {
   content: "";
-  position: fixed;
+  position: absolute;
+  z-index: -1;
   inset: 0;
-  pointer-events: none;
-  z-index: 5;
   background:
-    radial-gradient(ellipse at 50% 45%, transparent 40%, rgba(5, 5, 6, 0.78) 100%),
-    radial-gradient(ellipse at 50% 104%, rgba(128, 154, 144, 0.2) 0%, rgba(68, 86, 80, 0.09) 28%, transparent 58%),
-    radial-gradient(circle at 80% 18%, rgba(235, 22, 34, 0.11) 0%, transparent 32%);
+    linear-gradient(100deg, rgba(70, 66, 60, 0.28), transparent 14% 88%, rgba(70, 66, 60, 0.22)),
+    var(--sheet);
+  clip-path: polygon(
+    0 1%, 9% 0, 22% 0.7%, 38% 0.1%, 55% 0.8%, 71% 0, 88% 0.6%, 100% 0,
+    99.2% 14%, 100% 31%, 99% 52%, 100% 70%, 99.3% 86%, 100% 97.4%,
+    94% 98.6%, 88% 97.6%, 81% 99.4%, 73% 98.2%, 64% 100%, 55% 98.4%, 47% 99.3%, 38% 97.9%,
+    29% 99.6%, 20% 98.3%, 11% 99.5%, 4% 98%, 0 99%,
+    0.8% 80%, 0 61%, 1% 43%, 0 22%
+  );
+}
+
+.drawer-body {
+  margin-bottom: 18px;
+}
+
+.drawer-title {
+  font-weight: 600;
+}
+
+.cleared-banner {
+  color: #ff5a4c;
+  background: linear-gradient(90deg, transparent, rgba(8, 7, 11, 0.94) 22% 78%, transparent);
+}
+
+@media (max-width: 768px) {
+  .hud-header { background: linear-gradient(rgba(18, 16, 22, 0.96) 72%, rgba(18, 16, 22, 0)); }
+  .bottom-bar { background: linear-gradient(rgba(10, 14, 18, 0), rgba(10, 14, 18, 0.95) 32%); }
 }

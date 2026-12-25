@@ -21,30 +21,33 @@ Both guides are modeled after Fextralife's Game Progress Routes and share a sing
   - `npm run build` runs `tsc --noEmit && vite build` to guarantee strict type safety before bundling.
 - **Shared Engine + Per-Game Data/Themes:**
   - `index.html` & `css/hub.css` — Root Hub landing page (`src/hub/main.ts`) with live `localStorage` progress counters.
-  - `shared/css/` — Game-agnostic structural CSS (`base.css`, `hud.css`, `map.css`, `drawer.css`, `responsive.css`) driven entirely by CSS custom properties.
+  - `shared/css/` — Game-agnostic structural CSS (`base.css`, `hud.css`, `map.css`, `drawer.css`, `responsive.css`) holding layout only; colour, type and material live in each `theme.css`.
   - `src/shared/` — Game-agnostic TypeScript engine:
     - `types.ts` — Shared interfaces (`GameMapData`, `MapNode`, `MapEdge`, `GameMeta`, `MapStore`, etc.).
     - `state.ts` — `createStore(data)`, adjacency maps, and per-game `localStorage` persistence (`data.meta.storageKey`).
-    - `renderer.ts` — SVG rendering, highlight states, and `getComputedTextLength()` text fitting.
+    - `renderer.ts` — SVG paths, stops, measured name wrapping, near/far detail and highlight states. Appearance comes from the game's `GameSkin` (`types.ts`): scenery, stop marks and cleared message.
+    - `sections.ts` / `ledger.ts` — The route cut into sections, and the route list that shows every detail of every stop.
+    - `draw.ts` — Seeded random numbers and the tree generator used by the scenery.
     - `camera.ts` — Mouse pan/wheel zoom, 1-finger touch drag, 2-finger pinch-to-zoom, and dynamic `minScale` framing.
-    - `drawer.ts` — Detail panel, dynamic metadata boxes (e.g., Weapon Upgrade & Scadutree Blessing), and mobile swipe-down dismissal.
-    - `hud.ts` — Game switcher menu, filters, search, route order toggle, progress counter, and overlay popover.
+    - `drawer.ts` — Detail panel, a facts list (e.g., Weapon Upgrade & Scadutree Blessing), and mobile swipe-down dismissal.
+    - `hud.ts` — Game switcher menu, filters, search, route order toggle, progress counter, the next-stop button, the cleared banner, and overlay popover.
     - `bootstrap.ts` — `initProgressionMap(data)` wiring all modules together.
   - `bloodborne/` + `src/bloodborne/` — Bloodborne `index.html`, `css/theme.css`, `data.ts` (`storageKey: "soulsborne_guides_bloodborne_v1"`), and `main.ts`.
   - `elden-ring/` + `src/elden-ring/` — Elden Ring `index.html`, `css/theme.css`, `data.ts` (`storageKey: "soulsborne_guides_elden_ring_v1"`), and `main.ts`.
-- **Future Map Overlay Readiness:** Preserve world-space coordinates in each game's `data.ts` and the `<g id="overlay-layer">` inside `#world-group`.
+- **Atlas Maps:** When a game's data has `maps`, stops sit on real map sheets (`src/elden-ring/maps.ts`): `x`/`y` are pixels of the full-size in-game map and `map` names the sheet. Sheets sharing a `space` share coordinates; paths to another space need a `gates` position. `plates.ts` shows the images (overview plus tiles), `placement.ts` decides which names fit at each zoom. Check new positions against the artwork, not only against community data. Keep `<g id="overlay-layer">` for user images.
 
 ## Design & Content Guidelines
 
 - **Spoiler-Light Copy:** Keep node labels and journal summaries brief and focused on navigation (area/boss name, key item/trigger, suggested level/upgrade/Scadutree tier, next reachable paths). Avoid story/lore spoilers.
-- **No Embedded Artwork:** Do not commit or embed external/copyrighted reference images into the codebase; achieve atmosphere with CSS gradients and SVG.
-- **Per-Game Visual Themes & Typography:**
-  - **Bloodborne:** Sooty raven-black (`#08090a`), misty sage-verdigris fog (`#96a89e` / `#5b6e66`), piercing Blood Moon crimson (`#f5222d`), warm candlelit amber (`#e6b85c`), misty deep teal (`#589ba3` / `#92dce0`) for DLC. Fonts: `IM Fell English SC` + `Cormorant Garamond`.
-  - **Elden Ring:** Lands Between night-obsidian (`#080a0b`), luminous Erdtree/Grace gold (`#e6be63`), Destined Death / Messmer flame (`#eb5030`) for active paths, Ranni frost-blue (`#649ecc`) for underground/secret paths, veiled umbral violet (`#9c7ec7` / `#cdb3f5`) for *Shadow of the Erdtree*. Fonts: `Cinzel` + `Cormorant Garamond`.
-- **Visual State Clarity:**
-  - **Completed nodes** must remain unmistakably distinct from optional/secondary nodes across all games: emerald fill (`#0c1d14`), bright emerald border/accent (`#38b86a` / `#5ce08d`), checkmark seal, and title strikethrough.
-  - **Optional nodes** use cooler stone-slate (`#546066` / `#556168`) to avoid hue overlap with completed nodes.
-- **No SVG Text Overflow:** Fit node titles and subtitles using `getComputedTextLength()` (and re-run on `document.fonts.ready`) rather than fixed character-count truncation.
+- **Embedded Artwork:** The only external artwork allowed is the Elden Ring map set in `public/maps/`, added at the owner's request and credited in the README. Everything else is CSS and SVG.
+- **Each Game Is Its Own Place:** The games share an engine, never a look. A new game needs its own picture, material and lettering, not a recolour. Keep glows, bordered cards, badge pills and tracked capitals out.
+  - **Bloodborne** (`src/bloodborne/skin.ts`, `skyline.ts`): one night over Yharnam. The sky runs dusk, night, Blood Moon along the route; the lower wards sit under the streets; The Old Hunters is the city upside down in dark teal water. Stops are hunter's lamps (areas) and claw marks (bosses). Details are on torn grey rag paper. Blood red marks where to go, lamplight amber marks what is done. Fonts: `Grenze Gotisch` + `Grenze`.
+  - **Elden Ring** (`src/elden-ring/skin.ts`, `maps.ts`): the game's own maps, with pale lettering on a dark halo. Stops are graces (areas) and great runes (bosses). Details are on double-ruled vellum. Gold is kept for grace, the way forward and what is done. Fonts: `Marcellus SC` + `Alegreya`.
+  - **Hub** (`src/hub/art.ts`): both worlds side by side, drawn with the same code as the guides.
+
+- **Quiet Backgrounds:** Scenery stays within a few shades of the ground. Stops, names and paths are the brightest things on screen.
+- **Visual State Clarity:** Cleared stops stay unmistakable by form as well as colour: the mark fills with light (amber or gold), gains a tick, and its name is muted. Optional stops are smaller and stone grey. The next stop on the route has a dashed ring.
+- **No Truncated Names:** Names wrap by measured width (and are laid out again on `document.fonts.ready`). Drawn maps always show code, name, subtitle and level. On atlas maps, names that would collide are hidden until there is room, and the route list always has everything.
 - **Mobile-First Ergonomics:**
   - Maintain 1-finger touch pan, 2-finger pinch-to-zoom, and drag-threshold filtering so taps on nodes don't conflict with panning.
   - On viewports `<= 768px`, render the journal as a bottom sheet with swipe-down dismissal, center tapped nodes in the upper visible half, keep mobile search input at `16px` (prevents iOS auto-zoom), and respect `env(safe-area-inset-*)`.
