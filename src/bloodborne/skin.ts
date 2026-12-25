@@ -75,7 +75,5 @@ function marker(node: MapNode): string {
 export const BLOODBORNE_SKIN: GameSkin = {
   scenery,
   marker,
-  farTitleSize: 29,
-  clearedMessage: (node) =>
-    hasBoss(node) ? (node.expansion ? "Nightmare Slain" : "Prey Slaughtered") : "Lamp Lit"
+  farTitleSize: 29
 };

@@ -284,35 +284,6 @@
   opacity: 0;
 }
 
-/* The line each game shows when something falls. */
-.cleared-banner {
-  position: fixed;
-  z-index: 55;
-  inset: 42% 0 auto;
-  padding: 26px 16px 32px;
-  text-align: center;
-  font-family: var(--font-display);
-  font-size: clamp(38px, 6.4vw, 92px);
-  line-height: 1;
-  pointer-events: none;
-  opacity: 0;
-}
-
-.cleared-banner.show {
-  opacity: 1;
-  animation: banner 2.4s ease both;
-}
-
-@media (min-width: 961px) {
-  .drawer-open .cleared-banner { right: 440px; font-size: clamp(38px, 5vw, 72px); }
-}
-
-@keyframes banner {
-  0% { opacity: 0; transform: scale(0.97); }
-  18%, 72% { opacity: 1; }
-  100% { opacity: 0; transform: scale(1.03); }
-}
-
 /* Atlas sheets */
 .map-switch {
   position: fixed;

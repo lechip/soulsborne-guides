@@ -15,8 +15,6 @@ export interface HudController {
   /** Syncs the Optional routes toggle button with state. */
   updateOptionalToggle: () => void;
   hideHint: () => void;
-  /** Shows the game's own victory line for a moment. */
-  announce: (message: string) => void;
 }
 
 function getRequiredEl<T extends HTMLElement>(id: string): T {
@@ -45,18 +43,16 @@ export function createHud({
   const switcherMenu = document.getElementById("switcher-menu");
 
   const nextBtn = getRequiredEl<HTMLButtonElement>("next-btn");
-  const banner = getRequiredEl<HTMLElement>("cleared-banner");
-  let bannerTimer = 0;
 
   const progressLabel = meta.progressLabel || "Cleared";
 
-  // Shared Optional routes toggle mounted once for all guides.
+  // Shared Hide optional routes toggle mounted once for all guides.
   const optionalToggleBtn = document.createElement("button");
   optionalToggleBtn.id = "optional-toggle-btn";
   optionalToggleBtn.type = "button";
   optionalToggleBtn.className = "route-toggle";
-  optionalToggleBtn.setAttribute("aria-pressed", String(state.showOptional));
-  optionalToggleBtn.textContent = "Optional routes";
+  optionalToggleBtn.setAttribute("aria-pressed", String(!state.showOptional));
+  optionalToggleBtn.textContent = "Hide optional routes";
   routeControls.replaceChildren(optionalToggleBtn);
 
   optionalToggleBtn.addEventListener("click", () => {
@@ -72,8 +68,9 @@ export function createHud({
   }
 
   function updateOptionalToggle(): void {
-    optionalToggleBtn.classList.toggle("active", state.showOptional);
-    optionalToggleBtn.setAttribute("aria-pressed", String(state.showOptional));
+    const hidden = !state.showOptional;
+    optionalToggleBtn.classList.toggle("active", hidden);
+    optionalToggleBtn.setAttribute("aria-pressed", String(hidden));
   }
 
   function updateProgress(): void {
@@ -108,19 +105,6 @@ export function createHud({
     mapTabs?.querySelectorAll<HTMLButtonElement>(".map-tab").forEach((btn) => {
       btn.setAttribute("aria-pressed", String(btn.dataset.map === state.mapId));
     });
-  }
-
-  function announce(message: string): void {
-    window.clearTimeout(bannerTimer);
-    banner.textContent = message;
-    banner.classList.remove("show");
-    // Restart the animation when two stops are cleared in a row.
-    void banner.offsetWidth;
-    banner.classList.add("show");
-    bannerTimer = window.setTimeout(() => {
-      banner.classList.remove("show");
-      banner.textContent = "";
-    }, 2400);
   }
 
   nextBtn.addEventListener("click", () => {
@@ -198,5 +182,5 @@ export function createHud({
     }
   });
 
-  return { updateProgress, updateMap, updateOptionalToggle, hideHint, announce };
+  return { updateProgress, updateMap, updateOptionalToggle, hideHint };
 }

@@ -29,7 +29,7 @@
 
 ## Features
 
-- **Main Route & Optional Toggle:** Both guides open with the main route visible as solid paths. Toggle **Optional routes** to reveal side areas, alternate paths, and optional bosses with dashed paths and distinct markers.
+- **Main & Optional Routes:** Both guides show the main route (solid paths) and optional side branches (dashed paths and distinct markers) by default. Toggle **Hide optional routes** to focus solely on the main route.
 - **Click-to-Navigate Branching Paths:** Select any boss or region stop to illuminate all reachable next paths, dim unrelated branches, and inspect key items, suggested levels, and access directions in the journal panel.
 - **Smart Next & Search:** **Next** jumps to the earliest uncleared main stop in the current base-game or expansion route. Search finds all stops—including hidden optional stops and stops on other map sheets—and reveals them automatically when selected.
 - **Spoiler-Light Design:** Brief orientation notes, suggested levels/upgrades, and unlock triggers without story spoilers.
@@ -70,7 +70,7 @@ Future guides inherit the shared route toggle, two-style legend, search, Next re
 
 - **Main vs. Optional Routes:** Give every stop (`MapNode`) and connection (`MapEdge`) an explicit `route: "main" | "optional"`. Keep access details (elevators, secret entrances, prerequisites) in the connection `label`.
 - **Expansions:** Register expansion display names in `meta.expansions` (e.g. `{ "old-hunters": "The Old Hunters" }`) and set `expansion` on expansion stops, phases, and atlas plates. **Next** automatically tracks base-game and expansion main routes separately.
-- **Map Sheets:** Provide `maps: MapPlate[]` for multi-sheet atlases, or omit it for a single illustrated map. Any sheet whose stops are all `optional` automatically reveals its content when opened without changing the player's Optional routes toggle.
+- **Map Sheets:** Provide `maps: MapPlate[]` for multi-sheet atlases, or omit it for a single illustrated map. Any sheet whose stops are all `optional` automatically reveals its content when opened without changing the player's Hide optional routes toggle.
 
 ## Local Development
 

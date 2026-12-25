@@ -108,12 +108,6 @@
   font-size: 20px;
 }
 
-.cleared-banner {
-  color: #ffe08a;
-  letter-spacing: 0.04em;
-  background: linear-gradient(90deg, transparent, rgba(16, 36, 33, 0.95) 22% 78%, transparent);
-}
-
 @media (max-width: 768px) {
   .detail-drawer {
     outline: 0;

@@ -15,7 +15,7 @@ export const ELDEN_RING_MAPS: MapPlate[] = [
     id: "lands",
     label: "Lands Between",
     space: "lands-between",
-    note: "Toggle Optional routes for side areas and doors underground.",
+    note: "Dashed rings are doors to stops underground.",
     bounds: { x: 1000, y: 650, width: 7950, height: 8300 },
     image: { folder: "lands", size: 9728, tile: 2048, tiles: [...grid("0123", "01234"), "4-1", "4-2"] },
     regions: [

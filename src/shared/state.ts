@@ -36,7 +36,7 @@ export function createStore(data: GameMapData): MapStore {
   const state: AppState = {
     selectedId: null,
     mapId: data.maps?.[0]?.id ?? "",
-    showOptional: false,
+    showOptional: true,
     activeRoute: null,
     completed: new Set<string>(),
     camera: {
